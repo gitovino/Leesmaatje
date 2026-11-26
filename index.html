@@ -1,8 +1,9 @@
-<!DOCTYPE html>
-<html lang="nl-BE"><head>
+<!doctype html>
+<html lang="nl-BE">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="leesmaatje-build" content="leesavontuur-3">
+  <meta name="leesmaatje-build" content="leesavontuur-4">
   <meta name="theme-color" content="#32234f">
   <meta name="glean-artifact-type" content="web_design">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -48,6 +49,7 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 .lm-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:13px}.lm-book{width:100%;min-width:0;display:grid;gap:6px;grid-template-rows:auto auto 1fr;text-align:left;padding:10px;border:1px solid var(--artifact-line);border-radius:18px;background:var(--artifact-card);color:var(--artifact-ink);transition:transform .16s,border-color .16s;overflow-wrap:anywhere}.lm-book:hover{transform:translateY(-3px);border-color:var(--artifact-lavender)}
 .lm-cover{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;object-position:center;background:var(--artifact-lilac);color:var(--artifact-night);border-radius:12px}.lm-book strong{font:850 1rem/1.22 var(--artifact-display)}.lm-book span{font-size:.84rem;color:var(--artifact-muted)}.lm-empty{text-align:center;padding:30px 16px;border:1px dashed var(--artifact-line);border-radius:20px;background:var(--artifact-card);color:var(--artifact-ink)}.lm-empty p{margin:7px 0 12px}.lm-empty-icon{display:inline-grid;place-items:center;width:58px;height:58px;font-size:1.75rem;background:var(--artifact-honey);color:var(--artifact-ink);border-radius:17px;margin-bottom:10px}
 .lm-garden-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;overflow:hidden;padding:0;border-color:var(--artifact-night);background:var(--artifact-night);color:var(--artifact-light-ink)}.lm-garden-hero .lm-subtle{color:var(--artifact-night-soft)}.lm-garden-hero .lm-tag{color:var(--artifact-honey)}.lm-garden-copy{padding:clamp(22px,5vw,44px)}.lm-garden-hero .lm-illo{max-height:265px}.lm-count{margin-top:17px;display:flex;align-items:center;gap:10px;font-weight:850}.lm-count span:first-child{color:var(--artifact-honey);font-size:2rem;line-height:1}
+.lm-daystrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.lm-day{min-width:0;padding:8px 2px;text-align:center;border-radius:12px;background:var(--artifact-paper);color:var(--artifact-muted);font-weight:800;font-size:.75rem}.lm-day b{display:block;font-size:1rem}.lm-day.is-done{background:var(--artifact-leaf);color:var(--artifact-green-strong)}
 .lm-stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.lm-sticker{padding:12px 8px;text-align:center;border-radius:16px;background:var(--artifact-paper);color:var(--artifact-muted);border:1px dashed var(--artifact-line);overflow-wrap:anywhere}.lm-sticker.is-earned{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-style:solid}.lm-sticker i{display:block;font-size:1.55rem;font-style:normal}.lm-sticker strong{display:block;font-size:.9rem}.lm-sticker small{font-size:.76rem}
 .lm-flow{display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 16px;gap:7px}.lm-flow li{padding:5px 9px;border-radius:9px;background:var(--artifact-card);color:var(--artifact-muted);border:1px solid var(--artifact-line);font-weight:750;font-size:.82rem}.lm-flow [aria-current="step"]{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-color:var(--artifact-leaf)}
 .lm-bookline{display:flex;align-items:center;gap:13px;margin:0 0 15px;min-width:0}.lm-bookline .lm-cover{width:57px;flex:none}.lm-bookline p,.lm-bookline h1{overflow-wrap:anywhere}
@@ -59,11 +61,13 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 @media (max-width:405px){.lm-summary{gap:7px}.lm-shortcut{padding:9px;gap:6px}.lm-shortcut .lm-ico{width:32px;height:36px;font-size:1.15rem}.lm-shortcut strong{font-size:1rem}.lm-shortcut small{font-size:.75rem}.lm-shortcut .lm-arrow{display:none}.lm-hero h1{font-size:clamp(1.94rem,9vw,2.4rem)}.lm-hero-copy{padding-inline:13px 4px}.lm-hero .lm-btn{font-size:.9rem;padding-inline:8px}.lm-garden-copy{padding:15px}.lm-stickers{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff;color:#211b30}main{max-width:none!important}.lm-header,.lm-footer,button{display:none!important}.lm-card,.lm-hero{box-shadow:none;break-inside:avoid}.lm-hero,.lm-garden-hero{background:#fff;color:#211b30;border:1px solid #ded5c7}.lm-hero p,.lm-garden-hero .lm-subtle{color:#51465c}.lm-hero h1 span,.lm-hero .lm-tag,.lm-garden-hero .lm-tag{color:#50396b}@page { size: auto !important; }}
-.lm-nav button:disabled,.lm-brand:disabled,.lm-parent:disabled,.lm-book:disabled,.lm-shortcut:disabled{opacity:.55}.lm-shortcut>span:nth-child(2){min-width:0}.lm-book .lm-cover{aspect-ratio:4/5}.lm-check{display:flex;gap:8px;align-items:center;font-weight:750}.lm-check input{width:24px;height:24px;flex:none;accent-color:var(--artifact-green)}.lm-answer-mark{margin-left:auto}.lm-audio audio{max-width:100%}.lm-listcopy{flex:1;min-width:0}.lm-pin{margin-block:0 18px}.lm-pin .lm-stack{margin-top:12px}.lm-skip{position:fixed;left:8px;top:8px;z-index:4;padding:8px 12px;border-radius:12px;background:var(--artifact-honey);color:var(--artifact-honey-ink);transform:translateY(-160%)}.lm-skip:focus{transform:none}
+.lm-mission{display:flex;align-items:flex-start;gap:14px;padding:clamp(16px,4vw,27px);border:1px solid var(--artifact-line);border-radius:24px;background:var(--artifact-leaf);color:var(--artifact-green-strong)}.lm-mission-symbol{display:grid;place-items:center;flex:none;width:47px;height:47px;border-radius:16px;background:var(--artifact-card);color:var(--artifact-green);font-size:1.75rem}.lm-mission .lm-body-copy{color:var(--artifact-green-strong)}
+.lm-nav button:disabled,.lm-brand:disabled,.lm-parent:disabled,.lm-book:disabled,.lm-shortcut:disabled{opacity:.55}.lm-shortcut>span:nth-child(2){min-width:0}.lm-book .lm-cover{aspect-ratio:4/5}.lm-day.is-today{outline:2px solid var(--artifact-lavender);outline-offset:-2px}.lm-check{display:flex;gap:8px;align-items:center;font-weight:750}.lm-check input{width:24px;height:24px;flex:none;accent-color:var(--artifact-green)}.lm-answer-mark{margin-left:auto}.lm-audio audio{max-width:100%}.lm-listcopy{flex:1;min-width:0}.lm-pin{margin-block:0 18px}.lm-pin .lm-stack{margin-top:12px}.lm-skip{position:fixed;left:8px;top:8px;z-index:4;padding:8px 12px;border-radius:12px;background:var(--artifact-honey);color:var(--artifact-honey-ink);transform:translateY(-160%)}.lm-skip:focus{transform:none}
 .lm-chart{padding:10px 12px;border:1px solid var(--artifact-line);border-radius:13px}.lm-chart h3{margin-bottom:4px}.lm-bars{list-style:none;padding:0;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:3px;margin:9px 0 0}.lm-bars li{min-width:0;display:grid;grid-template-rows:auto 56px auto;text-align:center;justify-items:center;overflow:hidden;font-variant-numeric:tabular-nums;font-size:.73rem}.lm-barval{font-weight:850;font-size:clamp(.65rem,2vw,.82rem)}.lm-bartrack{display:flex;align-items:end;justify-content:center;width:100%;height:100%;border-bottom:1px solid var(--artifact-line)}.lm-barfill{width:65%;max-width:25px;height:var(--bar-height);border-radius:4px 4px 0 0;background:var(--artifact-green);color:var(--artifact-light-ink)}.lm-bars .lm-small{font-size:.64rem;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
 @media (max-width:350px){.lm-nav button{padding-inline:6px}.lm-hero{grid-template-columns:1fr}.lm-hero .lm-illo{height:125px;justify-self:end;width:auto}.lm-hero-copy{padding:18px 15px 0}.lm-signfront .lm-hero-copy{padding:18px 15px 0}.lm-garden-hero{grid-template-columns:1fr}.lm-garden-hero .lm-illo{height:130px}}
 @media print{body{padding:.35in;print-color-adjust:exact;-webkit-print-color-adjust:exact}.lm-skip,.lm-stack input,.lm-formtabs,audio{display:none!important}.lm-main{padding:0!important}.lm-chart,.lm-details{break-inside:avoid}@page { size: auto !important; }}
 .lm-boot[hidden]{display:none!important}.lm-boot .lm-signgrid{align-items:center}.lm-boot .lm-hero-copy{padding-bottom:0}.lm-boot .lm-hero h1{font-size:clamp(2rem,7vw,4.35rem)}.lm-boot .lm-illo{height:auto;max-height:225px;width:100%}.lm-boot .lm-signfront{display:block}.lm-boot .lm-signcard{margin-left:0}.lm-boot .lm-stack{padding-left:1.2em;gap:.45em}
+.lm-bookmark{margin-top:16px}.lm-bookmark .lm-input{max-width:15rem}.lm-bookmark .lm-actions{margin-top:0}.lm-book .lm-bookmark-tag{color:var(--artifact-green-strong);font-weight:750}
   </style>
 </head>
 <body>
@@ -71,9 +75,9 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
     <div class="lm-signgrid">
       <section class="lm-hero lm-signfront">
         <div class="lm-hero-copy">
-          <span class="lm-tag" contenteditable="">LeesMaatje</span>
-          <h1><span style="color:inherit" contenteditable="">Sla je boek</span><span contenteditable="">open!</span></h1>
-          <p contenteditable="">Lees wat je graag leest, op je eigen tempo.</p>
+          <span class="lm-tag" contenteditable>LeesMaatje</span>
+          <h1><span style="color:inherit" contenteditable>Sla je boek</span><span contenteditable>open!</span></h1>
+          <p contenteditable>Lees een stukje. Verdien een ster. Zie je Leestuin groeien.</p>
         </div>
         <svg class="lm-illo" viewBox="0 0 420 224" aria-hidden="true">
           <circle cx="235" cy="105" r="81" fill="var(--artifact-line-dark)"></circle>
@@ -86,10 +90,10 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
         </svg>
       </section>
       <section class="lm-card lm-signcard">
-        <h2 class="lm-section-title" contenteditable="">Jouw leesavontuur</h2>
-        <ul class="lm-stack"><li contenteditable="">Kies een boek van je plank.</li><li contenteditable="">Lees op je eigen tempo.</li><li contenteditable="">Verzamel sterren in je Leestuin.</li></ul>
+        <h2 class="lm-section-title" contenteditable>Jouw leesavontuur</h2>
+        <ul class="lm-stack"><li contenteditable>Kies een boek van je plank.</li><li contenteditable>Lees op je eigen tempo.</li><li contenteditable>Verzamel sterren in je Leestuin.</li></ul>
         <p id="lm-boot-info" class="lm-subtle" role="status">Dit is het startbeeld. Open de pagina op GitHub Pages om met je gezinsaccount te lezen.</p>
-        <noscript><p contenteditable="">Schakel JavaScript in om de knoppen te kunnen gebruiken.</p></noscript>
+        <noscript><p contenteditable>Schakel JavaScript in om de knoppen te kunnen gebruiken.</p></noscript>
       </section>
     </div>
   </main>
@@ -19989,7 +19993,7 @@ exports.version = "19.3.0";
 })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script async="" src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script async src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script>
     'use strict';
     const bootView = document.getElementById('lm-boot');
@@ -20033,6 +20037,37 @@ exports.version = "19.3.0";
         catch (error) { console.warn('LeesMaatje kon de accountverbinding niet opstarten.', error); }
       }
 
+      const READING_TIMER_SECONDS = 15 * 60;
+      const QUIZ_ENDPOINT = `${SUPABASE_URL}/functions/v1/leesmaatje-quiz`;
+      const MAX_QUIZ_AUDIO_BYTES = 14 * 1024 * 1024;
+
+      async function fetchQuizEdge(userId, signal, request = {}) {
+        const { data: { session }, error } = await supabaseClient.auth.getSession();
+        signal.throwIfAborted();
+        if (error || session?.user?.id !== userId || !session.access_token) {
+          return { ok: false, status: 401, data: { code: 'sign_in' } };
+        }
+        const response = await fetch(QUIZ_ENDPOINT, {
+          ...request, signal, cache: 'no-store', redirect: 'error',
+          headers: { ...request.headers, Authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY },
+        });
+        const data = await response.json().catch(() => null);
+        return { ok: response.ok, status: response.status, data };
+      }
+
+      function cleanSettings(value) {
+        const parsedAge = Number.parseInt(value?.age, 10);
+        return {
+          age: Math.max(1, Math.min(18, Number.isNaN(parsedAge) ? 8 : parsedAge)),
+          pin: /^\d{4}$/.test(String(value?.pin ?? '')) ? String(value.pin) : '1234',
+        };
+      }
+
+      function readSettings() {
+        try { return cleanSettings(JSON.parse(appStorage.getItem('lm_settings') || '{}')); }
+        catch (_) { return cleanSettings(null); }
+      }
+
       function toSupabaseIdentifier(rawInput) {
         const clean = (rawInput || '').trim().toLowerCase();
         if (!clean) return '';
@@ -20064,7 +20099,7 @@ exports.version = "19.3.0";
 
       function getFallbackCover(title) { return createSvgCover(title); }
 
-      async function searchBooksMultiDatabase(rawQuery, googleApiKey = '') {
+      async function searchBooksMultiDatabase(rawQuery) {
         const cleanQuery = (rawQuery || '').trim();
         if (!cleanQuery) return [];
 
@@ -20157,9 +20192,8 @@ exports.version = "19.3.0";
         );
 
         const gbQuery = isIsbn ? `isbn:${cleanDigits}` : cleanQuery;
-        const gbKeyParam = googleApiKey && googleApiKey.trim() ? `&key=${encodeURIComponent(googleApiKey.trim())}` : '';
         tasks.push(
-          fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gbQuery)}&maxResults=4${gbKeyParam}`)
+          fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gbQuery)}&maxResults=4`)
             .then(r => r.ok ? r.json() : null)
             .then(data => {
               if (data && Array.isArray(data.items)) {
@@ -20187,21 +20221,6 @@ exports.version = "19.3.0";
         return results.slice(0, 8);
       }
 
-      function blobToBase64(blob) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            if (typeof reader.result === 'string' && reader.result.includes(',')) {
-              resolve(reader.result.split(',')[1]);
-            } else {
-              reject(new Error("Kon audio niet omzetten naar tekst."));
-            }
-          };
-          reader.onerror = () => reject(new Error("Fout bij het lezen van de audio-opname."));
-          reader.readAsDataURL(blob);
-        });
-      }
-
       // Kleine opmaakhelpers: dit bestand kan zonder Babel in de browser draaien.
       const h = React.createElement;
       const ui = (tag, cls, props, ...children) => h(tag, { className: cls || undefined, ...props }, ...children);
@@ -20218,6 +20237,35 @@ exports.version = "19.3.0";
         { count: 7, shape: '✺', name: 'Sterrenboom' },
         { count: 15, shape: '☾', name: 'Maantuin' },
       ];
+      const MISSIONS = [
+        ['Voorspel het verhaal', 'Kijk naar de kaft. Wat denk jij dat er gaat gebeuren?'],
+        ['Vang een mooi woord', 'Zoek een woord dat grappig klinkt. Zeg het eens hardop.'],
+        ['Stap in het verhaal', 'Kies een personage. Wat zou jij doen in zijn of haar plaats?'],
+        ['Teken één stukje', 'Teken na het lezen iets wat je in je hoofd voor je zag.'],
+        ['Geef iemand een stem', 'Lees één zin alsof je het personage zelf bent.'],
+        ['Speur naar een detail', 'Zoek iets kleins dat je bij snel lezen zou missen.'],
+        ['Vertel het in één zin', 'Vertel iemand in één zin wat er gebeurde.'],
+      ];
+      const DAY_LABELS = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
+      const DAY_NAMES = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
+      const dayKey = (year, month, day) => `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const dateKey = (date) => dayKey(date.getFullYear(), date.getMonth() + 1, date.getDate());
+      function sessionDay(value) {
+        const t = String(value || '').trim();
+        const iso = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(t);
+        if (iso) return dayKey(iso[1], iso[2], iso[3]);
+        const nl = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(t);
+        return nl ? dayKey(nl[3], nl[2], nl[1]) : '';
+      }
+      function weekStats(history, now = new Date()) {
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7, 12);
+        const readDays = new Set(history.map(s => sessionDay(s.date)));
+        return DAY_LABELS.map((label, index) => {
+          const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index, 12);
+          const key = dateKey(date);
+          return { label, key, read: readDays.has(key), today: key === dateKey(now) };
+        });
+      }
       function pageSelection(pages) {
         const start = Number(pages.start), end = Number(pages.end);
         return Number.isSafeInteger(start) && Number.isSafeInteger(end) && start >= 1 && end >= start ? { start, end } : null;
@@ -20295,10 +20343,23 @@ exports.version = "19.3.0";
 
         const [view, setView] = useState('home');
 
-        const [settings, setSettings] = useState(() => {
-          try { return JSON.parse(appStorage.getItem('lm_settings')) || { apiKey: '', pin: '1234', age: 8 }; }
-          catch (e) { return { apiKey: '', pin: '1234', age: 8 }; }
-        });
+        const [settings, setSettings] = useState(readSettings);
+        const [quizConfig, setQuizConfig] = useState(null);
+        const [groqFallback, setGroqFallback] = useState(false);
+        const quizUserId = user && !offlineMode ? user.id : null;
+
+        useEffect(() => {
+          setQuizConfig(null);
+          setGroqFallback(Boolean(quizUserId && appStorage.getItem(`lm_groq_${quizUserId}`) === 'yes'));
+          if (!quizUserId || !supabaseClient) return;
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 9000);
+          fetchQuizEdge(quizUserId, controller.signal).then(result => {
+            if (controller.signal.aborted || !result.ok) return;
+            setQuizConfig({ userId: quizUserId, enabled: result.data?.enabled === true, groqAvailable: result.data?.groqAvailable === true });
+          }).catch(() => {}).finally(() => clearTimeout(timeout));
+          return () => { controller.abort(); clearTimeout(timeout); };
+        }, [quizUserId]);
 
         const [books, setBooks] = useState(() => {
           try { return JSON.parse(appStorage.getItem('lm_books')) || []; }
@@ -20310,7 +20371,10 @@ exports.version = "19.3.0";
           catch (e) { return []; }
         });
 
-        useEffect(() => { appStorage.setItem('lm_settings', JSON.stringify(settings)); }, [settings]);
+        useEffect(() => {
+          // Rewrite the old browser setting with only the fields we still use.
+          appStorage.setItem('lm_settings', JSON.stringify(cleanSettings(settings)));
+        }, [settings]);
         useEffect(() => { appStorage.setItem('lm_books', JSON.stringify(books)); }, [books]);
         useEffect(() => { appStorage.setItem('lm_sessions', JSON.stringify(sessions)); }, [sessions]);
 
@@ -20349,15 +20413,12 @@ exports.version = "19.3.0";
           if (!supabaseClient || !currentUser) return;
           setIsSyncing(true);
           try {
-            const { data: profileData, error: profErr } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+            const { data: profileData, error: profErr } = await supabaseClient.from('profiles').select('age,pin').eq('id', currentUser.id).maybeSingle();
             if (!profErr) {
               if (profileData) {
-                setSettings({ apiKey: profileData.gemini_api_key || '', age: profileData.age || 8, pin: profileData.pin || '1234' });
+                setSettings(cleanSettings(profileData));
               } else {
-                const localSet = JSON.parse(appStorage.getItem('lm_settings') || '{}');
-                await supabaseClient.from('profiles').upsert({
-                  id: currentUser.id, gemini_api_key: localSet.apiKey || '', age: parseInt(localSet.age, 10) || 8, pin: localSet.pin || '1234'
-                });
+                await supabaseClient.from('profiles').upsert({ id: currentUser.id, ...readSettings() });
               }
             }
 
@@ -20484,7 +20545,7 @@ exports.version = "19.3.0";
           if (user && supabaseClient) {
             setIsSyncing(true);
             const { error } = await supabaseClient.from('profiles').upsert({
-              id: user.id, gemini_api_key: settings.apiKey.trim(), age: parseInt(settings.age, 10) || 8, pin: settings.pin || '1234'
+              id: user.id, ...cleanSettings(settings)
             });
             setIsSyncing(false);
             if (error) { alert("Fout bij opslaan in cloud: " + error.message); return; }
@@ -20565,7 +20626,7 @@ exports.version = "19.3.0";
           setBookBusy(true);
           setScannerError('');
           try {
-            const [best] = await searchBooksMultiDatabase(decodedText, settings.apiKey);
+            const [best] = await searchBooksMultiDatabase(decodedText);
             if (!best) { setScannerError('Geen boek bij deze code gevonden. Zoek op titel of vul het zelf in.'); return; }
             await saveFoundBook({ ...best, isbn: decodedText.replace(/[^0-9Xx]/g, '') || best.isbn || null });
           } catch (_) { setScannerError('Zoeken naar dit ISBN lukte niet. Probeer opnieuw.'); }
@@ -20677,7 +20738,7 @@ exports.version = "19.3.0";
           setIsSearchingOnline(true);
           setSearchSearched(true);
           try {
-            const found = await searchBooksMultiDatabase(cleanQuery, settings.apiKey);
+            const found = await searchBooksMultiDatabase(cleanQuery);
             setSearchResults(found);
           } catch (e) {
             setSearchResults([]);
@@ -20691,6 +20752,7 @@ exports.version = "19.3.0";
             const { error } = await supabaseClient.from('books').delete().eq('user_id', user.id).eq('id', bookId);
             if (error) { alert('Verwijderen lukte niet. Probeer opnieuw.'); return; }
           }
+          appStorage.setItem(bookmarkKey({ id: bookId }), '');
           setBooks(prev => prev.filter(b => b.id !== bookId));
         };
 
@@ -20719,98 +20781,6 @@ exports.version = "19.3.0";
           setSessions([]);
         };
 
-        const parseAndValidateQuiz = (data) => {
-          const candidate = data?.candidates?.[0];
-          if (!candidate) {
-            throw new Error("Geen geldig antwoord van Gemini ontvangen.");
-          }
-          if (candidate.finishReason === 'MAX_TOKENS') {
-            throw new Error("Het AI-antwoord werd te lang en is halverwege afgebroken.");
-          }
-          const parts = candidate.content?.parts || [];
-          const answerPart = parts.find(p => !p.thought && p.text) || parts[0];
-          if (!answerPart || !answerPart.text) {
-            throw new Error("De AI gaf een leeg antwoord terug.");
-          }
-
-          let rawText = answerPart.text.trim();
-          if (rawText.startsWith('```')) {
-            rawText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
-          }
-          // Haal het JSON-blok uit eventuele omringende tekst
-          const firstBracket = rawText.indexOf('[');
-          const lastBracket = rawText.lastIndexOf(']');
-          if (firstBracket !== -1 && lastBracket > firstBracket) {
-            rawText = rawText.slice(firstBracket, lastBracket + 1);
-          }
-
-          const parsed = JSON.parse(rawText);
-          const rawArray = Array.isArray(parsed) ? parsed : (parsed.vragen || Object.values(parsed));
-          if (!Array.isArray(rawArray) || rawArray.length === 0) {
-            throw new Error("Kon geen vragen uit het antwoord halen.");
-          }
-
-          return rawArray.slice(0, 4).map(item => {
-            const rawCorrect = String(item?.juisteOptie || 'A').trim().toUpperCase();
-            let normalizedCorrect = 'A';
-            if (rawCorrect.endsWith('B') || rawCorrect.startsWith('B')) normalizedCorrect = 'B';
-            else if (rawCorrect.endsWith('C') || rawCorrect.startsWith('C')) normalizedCorrect = 'C';
-            else if (rawCorrect.endsWith('D') || rawCorrect.startsWith('D')) normalizedCorrect = 'D';
-            return {
-              vraag: String(item.vraag || '').trim(),
-              optieA: String(item.optieA || '').trim(),
-              optieB: String(item.optieB || '').trim(),
-              optieC: String(item.optieC || '').trim(),
-              optieD: String(item.optieD || '').trim(),
-              juisteOptie: normalizedCorrect
-            };
-          }).filter(q => q.vraag && q.optieA && q.optieB && q[`optie${q.juisteOptie}`]);
-        };
-
-        const callGeminiModelWithTimeout = async (modelName, apiKey, systemPrompt, mimeType, base64Data, signal) => {
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal,
-            body: JSON.stringify({
-              system_instruction: { parts: [{ text: systemPrompt }] },
-              contents: [{
-                parts: [
-                  { text: "Luister naar dit voorleesfragment en maak exact 4 meerkeuzevragen in JSON formaat." },
-                  { inline_data: { mime_type: mimeType, data: base64Data } }
-                ]
-              }],
-              generationConfig: {
-                response_mime_type: "application/json",
-                temperature: 0.4,
-                maxOutputTokens: 8192,
-                response_schema: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: {
-                      vraag: { type: "STRING" },
-                      optieA: { type: "STRING" },
-                      optieB: { type: "STRING" },
-                      optieC: { type: "STRING" },
-                      optieD: { type: "STRING" },
-                      juisteOptie: { type: "STRING" }
-                    },
-                    required: ["vraag", "optieA", "optieB", "optieC", "optieD", "juisteOptie"]
-                  }
-                }
-              }
-            })
-          });
-          const data = await response.json();
-          if (data.error) throw new Error(data.error.message);
-          const quizArray = parseAndValidateQuiz(data);
-          if (!quizArray || quizArray.length === 0) {
-            throw new Error("Geen bruikbare vragen ontvangen.");
-          }
-          return quizArray;
-        };
-
         const cancelGenerating = () => {
           const active = abortControllerRef.current;
           abortControllerRef.current = null;
@@ -20821,53 +20791,42 @@ exports.version = "19.3.0";
 
         const generateQuiz = async () => {
           if (abortControllerRef.current || !validatePages()) return;
-          if (!settings.apiKey) { setReadingError('Er is geen Gemini-sleutel ingesteld. Je kunt je leessessie wel bewaren.'); return; }
+          if (!quizAvailable) { setReadingError('De quiz is niet beschikbaar. Je kunt je leessessie wel bewaren.'); return; }
           if (!audioBlob || audioBlob.size < 500) { setReadingError('Deze opname is te kort voor een quiz. Neem opnieuw op of bewaar je leessessie zonder quiz.'); return; }
-          if (audioBlob.size > 14 * 1024 * 1024) { setReadingError('Deze opname is te groot voor een quiz. Neem een korter fragment op of bewaar je leessessie zonder quiz.'); return; }
-
-          setIsGenerating(true);
-          setLoadingStatus(`Audio voorbereiden (${formatBytes(audioBlob.size)})...`);
+          if (audioBlob.size > MAX_QUIZ_AUDIO_BYTES) { setReadingError('Deze opname is te groot voor een quiz. Neem een korter fragment op of bewaar je leessessie zonder quiz.'); return; }
+          const allowGroq = groqFallback && quizConfig.groqAvailable;
+          if (!confirm(`Voor de quiz wordt je opname naar Google Gemini gestuurd${allowGroq ? ' en bij een technische fout mogelijk ook naar Groq' : ''}. Wil je de quiz maken?`)) return;
 
           const controller = new AbortController();
           abortControllerRef.current = controller;
-          const timeoutId = setTimeout(() => controller.abort(), 150000);
-
-          const systemPrompt = `Je bent een vriendelijke meester/juf. Luister naar de audio van een kind (${settings.age} jaar oud) dat voorleest. Het gaat over het boek '${activeBook.title}', pagina ${pages.start} t/m ${pages.end}. Maak exact 4 meerkeuzevragen (A, B, C, D) over de gebeurtenissen in deze audio om begrijpend lezen te testen. Houd de taal simpel, bemoedigend en passend bij de leeftijd. 1 foute optie per vraag moet een beetje grappig/absurd zijn. Geef voor juisteOptie uitsluitend de letter A, B, C of D.`;
-
-          const cleanKey = settings.apiKey.trim();
-
+          const timeoutId = setTimeout(() => controller.abort(), 120000);
+          setIsGenerating(true);
+          setLoadingStatus(`Opname versturen (${formatBytes(audioBlob.size)})…`);
           try {
-            const base64Data = await blobToBase64(audioBlob);
-            if (controller.signal.aborted) throw new DOMException('Geannuleerd', 'AbortError');
-            setLoadingStatus(`Audio versturen (${formatBytes(audioBlob.size)}) naar Meester AI...`);
-
-            let quizArray = null;
-            const modelsToTry = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
-            let lastErr = null;
-
-            for (let i = 0; i < modelsToTry.length; i++) {
-              const m = modelsToTry[i];
-              try {
-                if (i > 0) setLoadingStatus('Even geduld, een ander quizmodel proberen…');
-                quizArray = await callGeminiModelWithTimeout(m, cleanKey, systemPrompt, audioMimeType, base64Data, controller.signal);
-                if (quizArray && quizArray.length > 0) break;
-              } catch (err) {
-                lastErr = err;
-                if (err.name === 'AbortError') throw err;
-              }
-            }
-
-            if (!quizArray || quizArray.length === 0) {
-              throw lastErr || new Error("Geen antwoord ontvangen van Gemini.");
-            }
-
-            clearTimeout(timeoutId);
+            const result = await fetchQuizEdge(quizUserId, controller.signal, {
+              method: 'POST', body: audioBlob,
+              headers: {
+                'Content-Type': audioMimeType,
+                'x-reading-level': cleanSettings(settings).age <= 9 ? 'simple' : 'regular',
+                'x-allow-groq': allowGroq ? 'yes' : 'no',
+              },
+            });
+            controller.signal.throwIfAborted();
             if (abortControllerRef.current !== controller) return;
+            const quizArray = result.data?.vragen;
+            if (!result.ok || !Array.isArray(quizArray) || quizArray.length !== 4) {
+              const errorText = result.status === 401 ? 'Log opnieuw in om een quiz te maken.'
+                : result.status === 403 ? 'Dit account heeft geen toegang tot de quiz.'
+                : result.status === 404 || result.status === 503 ? 'De quiz is niet beschikbaar.'
+                : result.status === 415 ? 'Dit opnameformaat wordt niet ondersteund voor de quiz.'
+                : result.status === 504 ? 'De quiz duurde te lang.'
+                : 'De quiz kon niet gemaakt worden.';
+              setReadingError(`${errorText} Je kunt je leessessie zonder quiz bewaren.`);
+              return;
+            }
             setQuizData(quizArray);
             setCurrentQuestionIndex(0);
             setUserAnswers({});
-            setIsGenerating(false);
-            setLoadingStatus('');
             setView('quiz');
           } catch (err) {
             if (abortControllerRef.current !== controller) return;
@@ -20894,6 +20853,11 @@ exports.version = "19.3.0";
         const [readingStep, setReadingStep] = useState('read');
         const [timerStarted, setTimerStarted] = useState(null);
         const [elapsed, setElapsed] = useState(0);
+        const timerAudioRef = useRef(null);
+        const timerSignalledRef = useRef(false);
+        const recordingStartedRef = useRef(null);
+        const [bookmarkDraft, setBookmarkDraft] = useState('');
+        const [bookmarkMessage, setBookmarkMessage] = useState(null);
         const [openingMic, setOpeningMic] = useState(false);
         const [closingMic, setClosingMic] = useState(false);
         const [sessionBusy, setSessionBusy] = useState(false);
@@ -20911,11 +20875,50 @@ exports.version = "19.3.0";
         const [pinError, setPinError] = useState(false);
         const [isbnInput, setIsbnInput] = useState('');
 
+        const prepareTimerSound = () => {
+          try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const audio = timerAudioRef.current || (timerAudioRef.current = new AudioContext());
+            if (audio.state !== 'running') audio.resume().catch(() => {});
+          } catch (_) { /* The visual timer also works without sound. */ }
+        };
+        const playTimerSignal = () => {
+          const audio = timerAudioRef.current;
+          if (!audio || audio.state !== 'running') return false;
+          try {
+            const t = audio.currentTime;
+            const tone = audio.createOscillator();
+            const volume = audio.createGain();
+            tone.type = 'sine';
+            tone.frequency.value = 784;
+            volume.gain.setValueAtTime(0.001, t);
+            volume.gain.exponentialRampToValueAtTime(0.2, t + 0.035);
+            volume.gain.exponentialRampToValueAtTime(0.001, t + 0.47);
+            tone.connect(volume);
+            volume.connect(audio.destination);
+            tone.onended = () => { tone.disconnect(); volume.disconnect(); };
+            tone.start(t);
+            tone.stop(t + 0.5);
+            return true;
+          } catch (_) { return false; }
+        };
+        const startTimerClock = (started = Date.now()) => {
+          timerSignalledRef.current = false;
+          setElapsed(0);
+          setTimerStarted(started);
+        };
         useEffect(() => {
-          if (!timerStarted || readingStep !== 'read' || view !== 'record') return;
-          const update = () => setElapsed(Math.max(0, Math.floor((Date.now() - timerStarted) / 1000)));
-          const timer = setInterval(update, 1000);
-          return () => clearInterval(timer);
+          if (timerStarted === null || readingStep !== 'read' || view !== 'record') return;
+          const update = () => {
+            const seconds = Math.max(0, Math.floor((Date.now() - timerStarted) / 1000));
+            setElapsed(seconds);
+            if (seconds >= READING_TIMER_SECONDS && !timerSignalledRef.current) timerSignalledRef.current = playTimerSignal();
+          };
+          update();
+          const timer = setInterval(update, 250);
+          document.addEventListener('visibilitychange', update);
+          return () => { clearInterval(timer); document.removeEventListener('visibilitychange', update); };
         }, [timerStarted, readingStep, view]);
         useEffect(() => {
           if (lastViewRef.current === view) return;
@@ -20931,6 +20934,30 @@ exports.version = "19.3.0";
           try { appStorage.setItem('lm_reading_ui', JSON.stringify({ keepScreenAwake })); } catch (_) {}
         }, [keepScreenAwake]);
 
+        const bookmarkKey = (book) => `lm_bookmark:${user ? `account:${user.id}` : 'guest'}:${book.id}`;
+        const bookmarkFor = (book) => {
+          const page = Number(appStorage.getItem(bookmarkKey(book)));
+          return Number.isSafeInteger(page) && page >= 1 ? page : null;
+        };
+        const saveBookmark = () => {
+          if (!activeBook) return;
+          const page = Number(bookmarkDraft);
+          if (!Number.isSafeInteger(page) || page < 1) {
+            setBookmarkMessage({ text: 'Vul een heel paginanummer in, vanaf 1.', error: true });
+            return;
+          }
+          appStorage.setItem(bookmarkKey(activeBook), String(page));
+          setBookmarkDraft(String(page));
+          setPages(previous => ({ ...previous, start: String(page) }));
+          setBookmarkMessage({ text: `Bladwijzer bewaard op pagina ${page}.`, error: false });
+        };
+        const removeBookmark = () => {
+          if (!activeBook) return;
+          appStorage.setItem(bookmarkKey(activeBook), '');
+          setBookmarkDraft('');
+          setPages(previous => ({ ...previous, start: nextPage(sessions, activeBook) }));
+          setBookmarkMessage({ text: 'Bladwijzer verwijderd.', error: false });
+        };
         const validatePages = () => {
           const range = pageSelection(pages);
           if (!range) setReadingError('Vul twee hele paginanummers in. De laatste pagina mag niet vóór de eerste liggen.');
@@ -20956,7 +20983,10 @@ exports.version = "19.3.0";
         const selectBook = (book) => {
           if (busy || (user && isSyncing)) return;
           finishLock.current = false;
-          setActiveBook(book); setPages({ start: nextPage(sessions, book), end: '' });
+          const bookmark = bookmarkFor(book);
+          setBookmarkDraft(bookmark === null ? '' : String(bookmark));
+          setBookmarkMessage(null);
+          setActiveBook(book); setPages({ start: bookmark === null ? nextPage(sessions, book) : String(bookmark), end: '' });
           setAudioURL(null); setAudioBlob(null); setLastDuration(0); setTimerStarted(null); setElapsed(0); setReadingError('');
           setReadingStep('read'); setResult(null); setQuizData(null); setUserAnswers({}); setCurrentQuestionIndex(0);
           setShowPin(false);
@@ -20978,6 +21008,7 @@ exports.version = "19.3.0";
           if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
             setReadingError('Opnemen kan niet in deze browser. Je kunt gewoon lezen zonder opname.'); return;
           }
+          prepareTimerSound();
           setOpeningMic(true);
           let stream;
           try {
@@ -21009,7 +21040,10 @@ exports.version = "19.3.0";
             };
             recorder.start(1000);
             setAudioURL(null); setAudioBlob(null);
-            setElapsed(0); setTimerStarted(Date.now()); setIsRecording(true);
+            const started = Date.now();
+            recordingStartedRef.current = started;
+            if (timerStarted === null) startTimerClock(started);
+            setIsRecording(true);
           } catch (_) {
             stream?.getTracks().forEach(track => track.stop());
             mediaRecorderRef.current = null;
@@ -21019,7 +21053,9 @@ exports.version = "19.3.0";
         const stopRecording = () => {
           const recorder = mediaRecorderRef.current;
           if (!isRecording || closingMic || !recorder || recorder.state === 'inactive') return;
-          setLastDuration(timerStarted ? Math.max(0, Math.floor((Date.now() - timerStarted) / 1000)) : elapsed);
+          const started = recordingStartedRef.current;
+          setLastDuration(started === null ? 0 : Math.max(0, Math.floor((Date.now() - started) / 1000)));
+          recordingStartedRef.current = null;
           setClosingMic(true);
           recorder.stop();
         };
@@ -21046,6 +21082,10 @@ exports.version = "19.3.0";
               saved.id = data.id;
             }
             setSessions(prev => [...prev, saved]);
+            const bookmark = bookmarkFor(activeBook);
+            if (bookmark !== null && range.start <= bookmark && range.end >= bookmark && Number.isSafeInteger(range.end + 1)) {
+              appStorage.setItem(bookmarkKey(activeBook), String(range.end + 1));
+            }
             setResult(saved);
             setAudioURL(null); setAudioBlob(null); setTimerStarted(null);
             setView('result');
@@ -21080,15 +21120,15 @@ exports.version = "19.3.0";
           handleScannedOrTypedIsbn(isbn);
         };
 
-        const routeIds = { 'start-hero': 'home', 'my-shelf': 'shelf', 'add-book': 'add-book', 'garden-hero': 'garden', 'garden-stickers': 'garden', 'reading': 'record', 'reading-pages': 'record', 'quiz': 'quiz', 'session-result': 'result', 'parent': 'parent', 'parent-settings': 'parent', 'parent-history': 'parent', 'quiz-chart': 'parent', 'pages-chart': 'parent' };
+        const routeIds = { 'start-hero': 'home', 'start-mission': 'home', 'my-shelf': 'shelf', 'add-book': 'add-book', 'garden-hero': 'garden', 'garden-week': 'garden', 'garden-stickers': 'garden', 'reading': 'record', 'reading-bookmark': 'record', 'reading-controls': 'record', 'reading-pages': 'record', 'quiz': 'quiz', 'session-result': 'result', 'parent': 'parent', 'parent-settings': 'parent', 'parent-history': 'parent', 'quiz-chart': 'parent', 'pages-chart': 'parent' };
         useEffect(() => {
           if (!window.GleanBridge) return;
           window.gleanArtifact = { ...window.gleanArtifact, revealElement: async (target) => {
             if (busy || target.startsWith('parent') || target.endsWith('-chart')) return; // respecteer de ouder-PIN
-            const targetView = routeIds[target] || (target.startsWith('book-') ? 'shelf' : MILESTONES.some(sticker => sticker.count <= sessions.length && `sticker-${sticker.count}` === target) ? 'garden' : null);
+            const targetView = routeIds[target] || (target.startsWith('book-') ? 'shelf' : target.startsWith('sticker-') ? 'garden' : null);
             if (!targetView || (targetView === 'record' && !activeBook) || (targetView === 'quiz' && !quizData) || (targetView === 'result' && !result)) return;
             if (targetView === 'record' && target === 'reading-pages') setReadingStep('pages');
-            if (targetView === 'record' && target === 'reading') setReadingStep('read');
+            if (targetView === 'record' && (target === 'reading' || target === 'reading-bookmark' || target === 'reading-controls')) setReadingStep('read');
             if (targetView !== view) { suppressFocus.current = true; setView(targetView); }
             setShowPin(false);
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -21125,10 +21165,13 @@ exports.version = "19.3.0";
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
-        const earnedStickers = MILESTONES.filter(sticker => sticker.count <= count);
+        const nextMilestone = MILESTONES.find(m => m.count > count);
+        const week = weekStats(sessions);
+        const now = new Date();
+        const mission = MISSIONS[(now.getDay() + 6) % 7];
         const q = quizData?.[currentQuestionIndex];
         const pick = userAnswers[currentQuestionIndex];
-        const quizAvailable = Boolean(settings.apiKey?.trim());
+        const quizAvailable = Boolean(quizUserId && quizConfig?.userId === quizUserId && quizConfig.enabled);
         const lastBook = [...sessions].reverse().map(s => books.find(b => b.title === s.bookTitle)).find(Boolean);
         const pageError = readingError && note(readingError, true);
         const backShelf = () => navigate('shelf');
@@ -21136,22 +21179,28 @@ exports.version = "19.3.0";
         const busySaving = sessionBusy ? 'Even bewaren…' : 'Bewaar mijn leessessie ✦';
         const stepLabel = (label, active) => h('li', { 'aria-current': active ? 'step' : undefined }, label);
         const renderSteps = (at) => ui('ol', 'lm-flow', { 'aria-label': 'Stappen van je leessessie' }, stepLabel('1. Lezen', at === 1), stepLabel('2. Pagina’s', at === 2), stepLabel('3. Leesster', at === 3));
-        const renderBook = b => ui('button', 'lm-book', { type: 'button', key: b.id, 'data-glean-id': `book-${b.id}`, onClick: () => selectBook(b), disabled: !!user && isSyncing },
-          h(Cover, { book: b }), h('strong', null, b.title), h('span', null, b.author || 'Onbekende schrijver'));
+        const renderBook = b => {
+          const bookmark = bookmarkFor(b);
+          return ui('button', 'lm-book', { type: 'button', key: b.id, 'data-glean-id': `book-${b.id}`, onClick: () => selectBook(b), disabled: !!user && isSyncing },
+            h(Cover, { book: b }), h('strong', null, b.title), h('span', null, b.author || 'Onbekende schrijver'),
+            bookmark !== null && ui('span', 'lm-bookmark-tag', null, `Bladwijzer: p. ${bookmark}`));
+        };
 
         const home = () => h(React.Fragment, null,
           block('section', 'lm-hero', 'start-hero',
             ui('div', 'lm-hero-copy', null,
               ui('span', 'lm-tag', null, '✦ Jouw leesavontuur'),
               h('h1', null, 'Sla je boek ', h('span', null, 'open!')),
-              h('p', null, 'Lees wat je graag leest, op je eigen tempo.'),
+              h('p', null, 'Lees een stukje. Verdien een ster. Zie je Leestuin groeien.'),
               btn(books.length ? 'Kies een boek →' : 'Zet je eerste boek op de plank →', books.length ? backShelf : addScreen, 'honey', { disabled: !!user && isSyncing })), h(StoryArt)),
           status,
           ui('div', 'lm-summary', null,
             ui('button', 'lm-shortcut', { type: 'button', disabled: !!user && isSyncing, onClick: () => lastBook ? selectBook(lastBook) : (books.length ? backShelf() : addScreen()) },
               ui('span', 'lm-ico', { 'aria-hidden': true }, '▤'), h('span', null, h('strong', null, lastBook ? 'Lees verder' : 'Mijn boekenplank'), h('small', { className: 'lm-break' }, lastBook?.title || plural(books.length, 'boek', 'boeken'))), ui('span', 'lm-arrow', { 'aria-hidden': true }, '→')),
             ui('button', 'lm-shortcut', { type: 'button', onClick: () => navigate('garden') },
-              ui('span', 'lm-ico', { 'aria-hidden': true }, '✦'), h('span', null, h('strong', null, 'Mijn Leestuin'), h('small', null, starLabel)), ui('span', 'lm-arrow', { 'aria-hidden': true }, '→'))));
+              ui('span', 'lm-ico', { 'aria-hidden': true }, '✦'), h('span', null, h('strong', null, 'Mijn Leestuin'), h('small', null, starLabel)), ui('span', 'lm-arrow', { 'aria-hidden': true }, '→'))),
+          block('section', 'lm-mission lm-section', 'start-mission',
+            ui('span', 'lm-mission-symbol', { 'aria-hidden': true }, '✷'), h('div', null, ui('span', 'lm-tag lm-kicker', null, 'Mini-missie van vandaag · mag, hoeft niet'), ui('h2', 'lm-section-title', null, mission[0]), ui('p', 'lm-body-copy', null, mission[1]))));
 
         const shelf = () => block('section', '', 'my-shelf',
           ui('div', 'lm-section-top', null, h('div', null, ui('p', 'lm-tag lm-kicker', null, 'Kies je volgende verhaal'), ui('h1', 'lm-display', null, 'Mijn boekenplank'), ui('p', 'lm-body-copy', null, 'Tik op een boek om te gaan lezen.')), btn('+ Boek erbij', addScreen, 'primary', { disabled: !!user && isSyncing })),
@@ -21163,13 +21212,19 @@ exports.version = "19.3.0";
           block('section', 'lm-card lm-garden-hero', 'garden-hero',
             ui('div', 'lm-garden-copy', null, ui('p', 'lm-tag', null, '✦ Eén ster per leessessie'), ui('h1', 'lm-display', null, 'Mijn Leestuin'),
               ui('div', 'lm-count', null, h('span', { 'aria-hidden': true }, '✦'), h('span', null, starLabel)),
-              ui('p', 'lm-body-copy lm-subtle', null, count ? 'Hier zie je de sterren van je bewaarde leesmomenten.' : 'Dit is jouw plekje om leesmomenten te bewaren.')),
+              ui('p', 'lm-body-copy lm-subtle', null, count ? 'Elke keer dat je leest en je sessie bewaart, groeit je tuin. Met of zonder quiz.' : 'Bewaar je eerste leessessie en zie je eerste ster oplichten.')),
             h(StoryArt, { garden: true, count })),
           status,
+          block('section', 'lm-card lm-section', 'garden-week',
+            ui('h2', 'lm-section-title', null, 'Leesmomenten deze week'),
+            ui('p', 'lm-body-copy', null, 'Hier zie je op welke dagen je hebt gelezen.'),
+            ui('div', 'lm-daystrip', null, week.map((d, i) => ui('div', `lm-day${d.read ? ' is-done' : ''}${d.today ? ' is-today' : ''}`, { key: d.key, 'aria-current': d.today ? 'date' : undefined },
+              h('span', { 'aria-hidden': true }, d.label), h('b', { 'aria-hidden': true }, d.read ? '✓' : '·'), ui('span', 'lm-clip', null, `${DAY_NAMES[i]}: ${d.read ? 'gelezen' : 'geen sessie'}${d.today ? ', vandaag' : ''}`))))),
           block('section', 'lm-card lm-section', 'garden-stickers',
             ui('h2', 'lm-section-title', null, 'Stickerboek'),
-            earnedStickers.length ? ui('div', 'lm-stickers', null, earnedStickers.map(sticker => ui('div', 'lm-sticker is-earned', { key: sticker.count, 'data-glean-id': `sticker-${sticker.count}` },
-              h('i', { 'aria-hidden': true }, sticker.shape), h('strong', null, sticker.name)))) : ui('p', 'lm-body-copy', null, 'Hier komen je verzamelde stickers.')),
+            ui('p', 'lm-body-copy', null, nextMilestone ? `Nog ${plural(nextMilestone.count - count, 'ster', 'sterren')} voor ‘${nextMilestone.name}’.` : 'Je hebt alle vier de stickers verzameld. Je sterren blijven meetellen!'),
+            ui('div', 'lm-stickers', null, MILESTONES.map(m => ui('div', `lm-sticker${count >= m.count ? ' is-earned' : ''}`, { key: m.count, 'data-glean-id': `sticker-${m.count}` },
+              h('i', { 'aria-hidden': true }, m.shape), h('strong', null, m.name), h('small', null, count >= m.count ? 'Verzameld ✓' : `Bij ${plural(m.count, 'ster', 'sterren')}`))))),
           ui('div', 'lm-actions', null, btn('Ik ga lezen →', books.length ? backShelf : addScreen, 'primary', { disabled: !!user && isSyncing })));
 
         const addBookPage = () => block('section', 'lm-narrow', 'add-book',
@@ -21202,31 +21257,44 @@ exports.version = "19.3.0";
               btn(bookBusy ? 'Even bewaren…' : 'Zet op mijn boekenplank', submitManualBook, 'primary', { disabled: bookBusy })),
             bookNotice && note(bookNotice, true)));
 
-        const openTimer = () => { setElapsed(0); setTimerStarted(Date.now()); setReadingError(''); };
+        const openTimer = () => { prepareTimerSound(); startTimerClock(); setReadingError(''); };
         const timerActive = timerStarted !== null;
+        const timerFinished = timerActive && elapsed >= READING_TIMER_SECONDS;
+        const timerDisplay = timerFinished ? `+${formatTime(elapsed - READING_TIMER_SECONDS)}` : formatTime(READING_TIMER_SECONDS - elapsed);
+        const readingBookmark = () => {
+          const savedPage = bookmarkFor(activeBook);
+          return block('details', 'lm-details lm-bookmark', 'reading-bookmark',
+            h('summary', null, savedPage === null ? 'Bladwijzer' : `Bladwijzer · pagina ${savedPage}`),
+            ui('div', 'lm-stack', null,
+              ui('p', 'lm-subtle lm-small', null, appStorage.temporary ? 'Deze browser kan je bladwijzer enkel bewaren zolang dit venster open blijft.' : 'Bewaar op dit apparaat waar je verder leest. Je hoeft geen leessessie op te slaan.'),
+              field('Pagina waar je verder leest', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: bookmarkDraft, onChange: e => { setBookmarkDraft(e.target.value); setBookmarkMessage(null); }, onKeyDown: enter(saveBookmark) }),
+              bookmarkMessage && note(bookmarkMessage.text, bookmarkMessage.error),
+              ui('div', 'lm-actions', null, btn('Bladwijzer bewaren', saveBookmark, 'soft'), savedPage !== null && textBtn('Verwijder bladwijzer', removeBookmark))));
+        };
         const reading = () => block('section', 'lm-narrow', 'reading',
           renderSteps(readingStep === 'pages' ? 2 : 1),
           ui('div', 'lm-bookline', null, h(Cover, { book: activeBook }), h('div', null, ui('h1', 'lm-section-title', null, activeBook.title), ui('p', 'lm-subtle', null, activeBook.author))),
           readingStep === 'read' ? ui('div', 'lm-card', null,
             ui('h2', 'lm-display', null, 'Veel leesplezier!'),
-            ui('p', 'lm-body-copy', null, 'Lees zolang je zin hebt. Stop wanneer jij wilt.'),
+            ui('p', 'lm-body-copy', null, 'Lees zoveel of zo weinig als je wilt. Elke bewaarde leessessie telt.'),
             timerActive && h(React.Fragment, null,
-              ui('p', 'lm-timer', { 'aria-label': `${formatTime(elapsed)} verstreken` }, formatTime(elapsed)),
-              ui('p', 'lm-body-copy lm-subtle', null, isRecording ? 'Je microfoon neemt op.' : 'De timer telt mee. Je microfoon staat uit.')),
+              ui('p', 'lm-timer', { role: 'timer', 'aria-label': `${timerFinished ? 'Extra leestijd' : 'Resterende tijd'}: ${timerDisplay}` }, timerDisplay),
+              timerFinished ? note('15 minuten voorbij. Lees gerust verder.') : ui('p', 'lm-body-copy lm-subtle', null, 'Na 15 minuten hoor je een signaal. Je hoeft dan niet te stoppen.'),
+              ui('p', 'lm-body-copy lm-subtle lm-small', null, isRecording ? 'Je microfoon neemt op.' : 'Je microfoon staat uit.')),
             pageError,
             ui('div', 'lm-actions', null,
               isRecording ? btn(closingMic ? 'Opname afronden…' : 'Stop de opname →', stopRecording, 'primary', { disabled: closingMic }) : btn('Ik ben klaar met lezen →', showPages, 'primary', { disabled: openingMic || closingMic }),
-              !isRecording && !openingMic && (timerActive ? btn('Zet timer uit', () => setTimerStarted(null), 'plain') : btn('Start stille timer', openTimer, 'plain'))),
-            ui('details', 'lm-details lm-section', null, h('summary', null, 'Extra’s: opnemen of scherm aanhouden'),
-              ui('div', 'lm-stack', null,
-                !isRecording && h(React.Fragment, null,
-                  ui('p', 'lm-subtle', null, 'Wil je jezelf horen? Neem je voorlezen op. Zonder opname krijg je ook een ster.'),
-                  btn(openingMic ? 'Microfoon openen…' : 'Neem mijn voorlezen op', startRecording, 'soft', { disabled: openingMic || closingMic })),
-                ui('label', 'lm-check', null, h('input', { type: 'checkbox', checked: keepScreenAwake, onChange: e => setKeepScreenAwake(e.target.checked) }), 'Scherm aanhouden tijdens het lezen'),
-                keepScreenAwake && ui('p', 'lm-subtle lm-small', null, wakeLockActive ? 'Je scherm blijft aan op deze pagina.' : 'Je browser houdt het scherm nu niet actief aan.')))) :
+              !isRecording && !openingMic && (timerActive ? btn('Zet timer uit', () => setTimerStarted(null), 'plain') : btn('Start timer van 15 minuten', openTimer, 'plain'))),
+            block('div', 'lm-stack lm-section', 'reading-controls',
+              !isRecording && h(React.Fragment, null,
+                ui('p', 'lm-subtle lm-small', null, 'Zonder opname krijg je ook een ster.'),
+                ui('div', 'lm-actions', null, btn(openingMic ? 'Microfoon openen…' : 'Neem mijn voorlezen op', startRecording, 'soft', { disabled: openingMic || closingMic }))),
+              ui('label', 'lm-check', null, h('input', { type: 'checkbox', checked: keepScreenAwake, onChange: e => setKeepScreenAwake(e.target.checked) }), 'Scherm aanhouden tijdens het lezen'),
+              keepScreenAwake && ui('p', 'lm-subtle lm-small', null, wakeLockActive ? 'Je scherm blijft aan op deze pagina.' : 'Je browser houdt het scherm nu niet actief aan.')),
+            readingBookmark()) :
           block('section', 'lm-card', 'reading-pages',
             ui('h2', 'lm-section-title', { id: 'lm-pages-title', tabIndex: -1 }, 'Wat heb je gelezen?'),
-            ui('p', 'lm-body-copy', null, 'Als je dit leesmoment wilt bewaren, noteer je waar je gelezen hebt.'),
+            ui('p', 'lm-body-copy', null, 'Vul de eerste en laatste pagina in. Ook één pagina telt.'),
             ui('div', 'lm-pages', null,
               field('Eerste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.start, onChange: e => setPages({ ...pages, start: e.target.value }), disabled: isGenerating || sessionBusy }),
               field('Laatste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.end, onChange: e => setPages({ ...pages, end: e.target.value }), disabled: isGenerating || sessionBusy })),
@@ -21236,7 +21304,7 @@ exports.version = "19.3.0";
             isGenerating ? ui('div', 'lm-stack', null, note(`${loadingStatus || 'De quiz wordt gemaakt…'} (${generatingSeconds}s)`), btn('Stop met quiz maken', cancelGenerating, 'plain')) : h(React.Fragment, null,
               ui('div', 'lm-actions', null, btn(busySaving, () => saveReading(false), 'primary', { disabled: sessionBusy }),
                 audioURL && quizAvailable && btn('Maak ook een quiz', generateQuiz, 'soft', { disabled: sessionBusy })),
-              audioURL && ui('p', 'lm-body-copy lm-subtle lm-small', null, quizAvailable ? 'Alleen als je een quiz maakt, stuur je je opname naar Google Gemini. Je kunt ook zonder quiz bewaren.' : 'Je kunt de opname hier terugluisteren. Zonder ingestelde Gemini-sleutel kun je wel je leesster bewaren.'),
+              audioURL && ui('p', 'lm-body-copy lm-subtle lm-small', null, quizAvailable ? 'Alleen als je een quiz maakt, sturen we je opname naar Gemini. Bewaren zonder quiz verstuurt de opname niet.' : 'Je kunt je opname terugluisteren. Bewaren verstuurt de opname niet.'),
               textBtn('← Verder lezen', () => { setReadingStep('read'); setReadingError(''); }, { disabled: sessionBusy }))));
 
         const quiz = () => block('section', 'lm-narrow', 'quiz',
@@ -21277,8 +21345,13 @@ exports.version = "19.3.0";
               ui('h2', 'lm-section-title', null, 'Instellingen'),
               ui('div', 'lm-stack lm-section', null,
                 field('Leeftijd kind', { type: 'number', min: 1, max: 18, value: settings.age, onChange: e => setSettings({ ...settings, age: e.target.value }), disabled: isSyncing }),
-                field('Gemini API-sleutel (optioneel)', { type: 'password', value: settings.apiKey, autoComplete: 'off', onChange: e => setSettings({ ...settings, apiKey: e.target.value }), disabled: isSyncing }),
-                ui('p', 'lm-subtle lm-small', null, 'Zonder sleutel kan je kind lezen, opnemen en sterren verdienen. Alleen bij het maken van een quiz gaat de opname naar Google Gemini. De opname zelf wordt niet in de leesgeschiedenis opgeslagen.'),
+                ui('p', 'lm-subtle lm-small', null, quizAvailable ? 'Gemini maakt de quiz. Zonder quiz wordt je opname niet verstuurd.' : 'De quiz is niet beschikbaar voor dit account of apparaat. Lezen, opnemen en sterren verdienen kan gewoon.'),
+                quizAvailable && quizConfig.groqAvailable && ui('label', 'lm-check', null,
+                  h('input', { type: 'checkbox', checked: groqFallback, onChange: e => {
+                    const checked = e.target.checked;
+                    setGroqFallback(checked);
+                    appStorage.setItem(`lm_groq_${quizUserId}`, checked ? 'yes' : 'no');
+                  } }), 'Gebruik Groq als Gemini technisch faalt (op dit apparaat)'),
                 field('Ouder-PIN', { type: 'password', inputMode: 'numeric', value: settings.pin, maxLength: 4, autoComplete: 'off', onChange: e => setSettings({ ...settings, pin: e.target.value.replace(/[^0-9]/g, '') }), disabled: isSyncing }),
                 btn('Instellingen bewaren', saveSettingsToCloud, 'primary', { disabled: isSyncing || !/^\d{4}$/.test(settings.pin) })),
               block('section', 'lm-section', 'parent-books', ui('h3', 'lm-section-title', null, 'Boeken beheren'),
@@ -21360,3 +21433,5 @@ exports.version = "19.3.0";
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
   </script>
+</body>
+</html>
