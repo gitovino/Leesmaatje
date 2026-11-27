@@ -20438,6 +20438,7 @@ exports.version = "19.3.0";
       }
       function App() {
         const [user, setUser] = useState(null);
+        const wordAccount = useRef(null);
         const [authLoading, setAuthLoading] = useState(true);
         const [offlineMode, setOfflineMode] = useState(false);
         const [authMode, setAuthMode] = useState('login');
@@ -20609,6 +20610,7 @@ exports.version = "19.3.0";
           const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((_event, session) => {
             clearTimeout(authTimeout);
             const current = session?.user || null;
+            wordAccount.current = current?.id ?? null;
             setUser(current);
             setAuthLoading(false);
             if (current && loadedUser !== current.id) {
@@ -20668,6 +20670,7 @@ exports.version = "19.3.0";
             const { error } = await supabaseClient.auth.signOut();
             if (error) { alert('Uitloggen lukte niet. Probeer opnieuw.'); return; }
           }
+          wordAccount.current = null;
           setUser(null);
           setOfflineMode(false);
           setView('home');
@@ -21021,6 +21024,9 @@ exports.version = "19.3.0";
         const [readingStep, setReadingStep] = useState('read');
         const [elapsed, setElapsed] = useState(0);
         const [journal, setJournal] = useState(emptyJournal);
+        const [wordSyncStatus, setWordSyncStatus] = useState('idle');
+        const selectedJournal = useRef(null);
+        const wordSyncJobs = useRef(new Map());
         const [wordDraft, setWordDraft] = useState('');
         const [meaningDraft, setMeaningDraft] = useState('');
         const [wordMessage, setWordMessage] = useState(null);
@@ -21159,29 +21165,173 @@ exports.version = "19.3.0";
         }, [keepScreenAwake]);
 
         const journalKey = book => `lm_book_journal:${user ? `account:${user.id}` : 'guest'}:${book.id}`;
-        const loadJournal = book => {
+        const journalContext = book => {
+          const owner = user?.id ?? null;
+          return { owner, bookId: book.id, key: journalKey(book), sync: Boolean(supabaseClient && owner && !offlineMode && book.user_id === owner) };
+        };
+        const wordKey = word => normalizedText(word.trim());
+        const loadJournal = key => {
+          const empty = { ...emptyJournal(), wordSync: { imported: false, pending: [] } };
           try {
-            const data = JSON.parse(appStorage.getItem(journalKey(book)) || 'null');
-            if (!data) return emptyJournal();
+            const data = JSON.parse(appStorage.getItem(key) || 'null');
+            if (!data) return empty;
             const words = Array.isArray(data.words) ? data.words.filter(w => typeof w?.word === 'string' && typeof w?.meaning === 'string') : [];
             const review = Number.isInteger(data.review?.rating) && REVIEW_FACES[data.review.rating - 1] && typeof data.review.text === 'string' ? data.review : null;
-            return { words, review };
-          } catch (_) { return emptyJournal(); }
+            const pending = Array.isArray(data.wordSync?.pending) ? data.wordSync.pending.filter(w => typeof w?.wordKey === 'string' && typeof w?.changeId === 'string' && typeof w?.word === 'string' && typeof w?.meaning === 'string' && typeof w?.deleted === 'boolean') : [];
+            return { words, review, wordSync: { imported: data.wordSync?.imported === true, pending } };
+          } catch (_) { return empty; }
         };
-        const writeJournal = next => {
-          if (!activeBook) return;
-          appStorage.setItem(journalKey(activeBook), JSON.stringify(next));
-          setJournal(next);
+        const journalSelected = context => selectedJournal.current?.key === context.key && wordAccount.current === context.owner;
+        const writeLocalJournal = (context, next) => {
+          appStorage.setItem(context.key, JSON.stringify(next));
+          if (journalSelected(context)) setJournal(next);
+        };
+        const setSyncStatus = (context, status) => { if (journalSelected(context)) setWordSyncStatus(status); };
+        const wordRequest = query => typeof AbortSignal.timeout === 'function' ? query.abortSignal(AbortSignal.timeout(8000)) : query;
+        const syncOneWordBook = async (context, wantPull) => {
+          const { key, owner, bookId } = context;
+          const checkAccount = () => { if (wordAccount.current !== owner) throw new Error('Account gewijzigd'); };
+          const cloudRow = w => ({ user_id: owner, book_id: bookId, word_key: w.wordKey, word: w.word, meaning: w.meaning, deleted: w.deleted });
+          const push = async (changes, ignoreDuplicates) => {
+            for (let i = 0; i < changes.length; i += 100) {
+              checkAccount();
+              const { error } = await wordRequest(supabaseClient.from('leesmaatje_words').upsert(changes.slice(i, i + 100).map(cloudRow), {
+                onConflict: 'user_id,book_id,word_key', ignoreDuplicates,
+              }));
+              if (error) throw error;
+            }
+            checkAccount();
+          };
+          checkAccount();
+          let local = loadJournal(key);
+          const importing = !local.wordSync.imported;
+          if (importing) {
+            const alreadyQueued = new Set(local.wordSync.pending.map(w => w.wordKey));
+            const legacy = new Map();
+            for (const w of local.words) {
+              const normalized = wordKey(w.word);
+              if (!normalized || alreadyQueued.has(normalized) || legacy.has(normalized) || w.word.length > 60 || w.meaning.length > 180) continue;
+              legacy.set(normalized, { wordKey: normalized, word: w.word.trim(), meaning: w.meaning, deleted: false });
+            }
+            // Old copies must not overwrite remote values or undo deletions from another device.
+            await push([...legacy.values()], true);
+          }
+          local = loadJournal(key);
+          const pending = local.wordSync.pending;
+          if (pending.length) {
+            await push(pending, false);
+            const sent = new Set(pending.map(w => w.changeId));
+            const latest = loadJournal(key);
+            writeLocalJournal(context, { ...latest, wordSync: { ...latest.wordSync, pending: latest.wordSync.pending.filter(w => !sent.has(w.changeId)) } });
+          }
+          if (!wantPull && !importing) return;
+          const cloudWords = new Map();
+          const pageSize = 100;
+          for (let start = 0;; start += pageSize) {
+            checkAccount();
+            const { data, error } = await wordRequest(supabaseClient.from('leesmaatje_words').select('word_key,word,meaning')
+              .eq('user_id', owner).eq('book_id', bookId).eq('deleted', false).order('word_key').range(start, start + pageSize - 1));
+            if (error || !Array.isArray(data)) throw error || new Error('Geen woorden ontvangen');
+            for (const w of data) cloudWords.set(w.word_key, { word: w.word, meaning: w.meaning });
+            if (data.length < pageSize) break;
+          }
+          checkAccount();
+          const latest = loadJournal(key);
+          // A word saved during this download has not been uploaded yet; never replace it with an older snapshot.
+          for (const w of latest.wordSync.pending) {
+            if (w.deleted) cloudWords.delete(w.wordKey);
+            else cloudWords.set(w.wordKey, { word: w.word, meaning: w.meaning });
+          }
+          // Do not discard any old, out-of-range entries that cannot be imported.
+          for (const w of latest.words) {
+            const normalized = wordKey(w.word);
+            if (normalized && (w.word.length > 60 || w.meaning.length > 180) && !cloudWords.has(normalized)) cloudWords.set(normalized, w);
+          }
+          // Preserve the familiar order on this device; append words first encountered in the cloud.
+          const merged = [];
+          for (const w of latest.words) {
+            const normalized = wordKey(w.word);
+            if (cloudWords.has(normalized)) { merged.push(cloudWords.get(normalized)); cloudWords.delete(normalized); }
+          }
+          merged.push(...cloudWords.values());
+          writeLocalJournal(context, { ...latest, words: merged, wordSync: { ...latest.wordSync, imported: true } });
+        };
+        const syncBookWords = (context, pull = true) => {
+          if (!context?.sync || wordAccount.current !== context.owner) return;
+          if (navigator.onLine === false) { setSyncStatus(context, 'offline'); return; }
+          const jobs = wordSyncJobs.current;
+          const existing = jobs.get(context.key);
+          if (existing) { existing.again = true; existing.pull ||= pull; setSyncStatus(context, 'busy'); return; }
+          const job = { again: true, pull };
+          jobs.set(context.key, job);
+          setSyncStatus(context, 'busy');
+          void Promise.resolve().then(async () => {
+            try {
+              while (job.again && wordAccount.current === context.owner) {
+                const wantPull = job.pull;
+                job.again = false;
+                job.pull = false;
+                await syncOneWordBook(context, wantPull);
+              }
+              setSyncStatus(context, 'synced');
+            } catch (error) {
+              setSyncStatus(context, navigator.onLine === false ? 'offline' : ['PGRST205', '42P01'].includes(error?.code) ? 'setup' : 'error');
+            } finally {
+              jobs.delete(context.key);
+            }
+          });
+        };
+        const retryCachedWords = () => {
+          if (!quizUserId || isSyncing || navigator.onLine === false) return;
+          for (const book of books) {
+            const context = journalContext(book);
+            if (!context.sync) continue;
+            const { words, wordSync } = loadJournal(context.key);
+            if (wordSync.pending.length || (!wordSync.imported && words.length)) syncBookWords(context, !wordSync.imported);
+          }
+        };
+        useEffect(() => { retryCachedWords(); }, [quizUserId, isSyncing, books]);
+        useEffect(() => {
+          const online = () => { retryCachedWords(); syncBookWords(selectedJournal.current); };
+          const offline = () => { if (selectedJournal.current?.sync) setSyncStatus(selectedJournal.current, 'offline'); };
+          const visible = () => {
+            if (document.visibilityState !== 'visible') return;
+            retryCachedWords();
+            if (['record', 'quiz', 'result'].includes(view)) syncBookWords(selectedJournal.current);
+          };
+          window.addEventListener('online', online);
+          window.addEventListener('offline', offline);
+          document.addEventListener('visibilitychange', visible);
+          return () => {
+            window.removeEventListener('online', online);
+            window.removeEventListener('offline', offline);
+            document.removeEventListener('visibilitychange', visible);
+          };
+        }, [quizUserId, isSyncing, books, view]);
+        const saveWordChange = (word, meaning, deleted = false) => {
+          const context = selectedJournal.current;
+          if (!context || !journalSelected(context)) return { text: 'Open het boek opnieuw.', error: true };
+          const normalized = wordKey(word);
+          const current = loadJournal(context.key);
+          const existing = current.words.some(w => wordKey(w.word) === normalized);
+          if (!deleted && existing) return { text: 'Dat woord zit al in je woordenschatkist.', error: true };
+          if (!deleted && current.words.length >= 100) return { text: 'Je kist is vol. Haal er een woord uit om een nieuw woord toe te voegen.', error: true };
+          const words = deleted ? current.words.filter(w => wordKey(w.word) !== normalized) : [...current.words, { word, meaning }];
+          const pending = current.wordSync.pending.filter(w => w.wordKey !== normalized);
+          if (context.sync) pending.push({ wordKey: normalized, word: deleted ? '' : word, meaning: deleted ? '' : meaning, deleted,
+            changeId: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}` });
+          writeLocalJournal(context, { ...current, words, wordSync: { ...current.wordSync, pending } });
+          if (context.sync) syncBookWords(context, false);
+          return { text: deleted ? `‘${word}’ is verwijderd.` : `‘${word}’ zit nu in je woordenschatkist.` };
         };
         const saveJournalWord = (word, meaning) => {
           if (!word) return { text: 'Vul eerst een woord in.', error: true };
-          if (journal.words.some(w => normalizedText(w.word.trim()) === normalizedText(word))) {
-            return { text: 'Dat woord zit al in je woordenschatkist.', error: true };
-          }
-          if (journal.words.length >= 100) return { text: 'Je kist is vol. Haal er een woord uit om een nieuw woord toe te voegen.', error: true };
-          try { writeJournal({ ...journal, words: [...journal.words, { word, meaning }] }); }
-          catch (_) { return { text: 'Het woord kon niet worden bewaard. Probeer opnieuw.', error: true }; }
-          return { text: `‘${word}’ zit nu in je woordenschatkist.` };
+          if (word.length > 60 || meaning.length > 180) return { text: 'Maak het woord of de betekenis wat korter.', error: true };
+          return saveWordChange(word, meaning);
+        };
+        const writeJournalReview = review => {
+          const context = selectedJournal.current;
+          if (context && journalSelected(context)) writeLocalJournal(context, { ...loadJournal(context.key), review });
         };
         const addWord = () => {
           const message = saveJournalWord(wordDraft.trim(), meaningDraft.trim());
@@ -21191,7 +21341,7 @@ exports.version = "19.3.0";
         const saveReview = () => {
           if (!reviewDraft.rating) { setReviewMessage({ text: 'Kies eerst een gezichtje.', error: true }); return; }
           const review = { rating: reviewDraft.rating, text: reviewDraft.text.trim() };
-          writeJournal({ ...journal, review });
+          writeJournalReview(review);
           setReviewDraft(review); setReviewMessage({ text: 'Je hebt je recensie bewaard.' });
         };
         const bookmarkKey = (book) => `lm_bookmark:${user ? `account:${user.id}` : 'guest'}:${book.id}`;
@@ -21249,13 +21399,17 @@ exports.version = "19.3.0";
           setBookmarkDraft(bookmark === null ? '' : String(bookmark));
           setBookmarkMessage(null);
           setActiveBook(book); setPages({ start: bookmark === null ? nextPage(sessions, book) : String(bookmark), end: '' });
-          const bookJournal = loadJournal(book);
+          const context = journalContext(book);
+          selectedJournal.current = context;
+          setWordSyncStatus('idle');
+          const bookJournal = loadJournal(context.key);
           setJournal(bookJournal); setWordDraft(''); setMeaningDraft(''); setWordMessage(null);
           setReviewDraft(bookJournal.review || { rating: 0, text: '' }); setReviewMessage(null);
           setAudioURL(null); setAudioBlob(null); setLastDuration(0); setElapsed(0); setReadingError(''); setQuizOwner(null);
           setReadingStep('read'); setResult(null); setQuizData(null); setUserAnswers({}); setCurrentQuestionIndex(0);
           setShowPin(false);
           setView('record');
+          syncBookWords(context);
         };
         const beginParent = () => { if (!showPin && isScanning) stopCameraScanner(); setShowPin(!showPin); setPinError(false); setParentPin(''); };
         const unlockParent = () => {
@@ -21523,7 +21677,7 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15.1'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.2'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -21646,19 +21800,30 @@ exports.version = "19.3.0";
               bookmarkMessage && note(bookmarkMessage.text, bookmarkMessage.error),
               ui('div', 'lm-actions', null, btn('Bladwijzer bewaren', saveBookmark, 'soft'), savedPage !== null && textBtn('Verwijder bladwijzer', removeBookmark))));
         };
+        const visibleJournal = selectedJournal.current?.owner === (user?.id ?? null) ? journal : emptyJournal();
+        const wordCloud = Boolean(selectedJournal.current?.sync && selectedJournal.current.owner === user?.id);
         const journalLocation = activeBook && appStorage.isTemporary(journalKey(activeBook)) ? 'In dit venster, zolang het open blijft.' : 'Op dit apparaat. Wordt niet gesynchroniseerd.';
+        const wordLocation = !wordCloud ? journalLocation : ({
+          idle: 'Je woorden worden bewaard voor dit account.',
+          busy: 'Woorden synchroniseren…',
+          synced: 'Gesynchroniseerd met dit account.',
+          offline: 'Geen internet. Wijzigingen wachten op synchronisatie.',
+          setup: 'Woordensync is nog niet ingesteld in Supabase.',
+          error: 'Woordensync lukte niet. Probeer opnieuw.',
+        })[wordSyncStatus] + ((wordSyncStatus === 'offline' || wordSyncStatus === 'error' || wordSyncStatus === 'setup') && appStorage.isTemporary(selectedJournal.current.key) ? ' Nieuwe woorden zijn alleen in dit venster bewaard.' : '');
         const wordChest = () => block('section', 'lm-card lm-journal lm-section lm-stack', 'reading-vocabulary',
           ui('h2', 'lm-section-title', null, 'Woordenschatkist'),
-          ui('p', 'lm-subtle', null, `Bewaar mooie, grappige of moeilijke woorden uit dit boek. ${journalLocation}`),
+          ui('p', 'lm-subtle', null, 'Bewaar mooie, grappige of moeilijke woorden uit dit boek.'),
+          ui('p', 'lm-subtle lm-small', { role: 'status' }, wordLocation),
           field('Nieuw woord', { value: wordDraft, maxLength: 60, onChange: e => { setWordDraft(e.target.value); setWordMessage(null); }, onKeyDown: enter(addWord) }),
           field('Wat betekent het? (optioneel)', { value: meaningDraft, maxLength: 180, onChange: e => setMeaningDraft(e.target.value), onKeyDown: enter(addWord) }),
-          ui('div', '', null, btn('Bewaar woord', addWord, 'soft')),
+          ui('div', 'lm-actions', null, btn('Bewaar woord', addWord, 'soft'),
+            wordCloud && textBtn('Synchroniseer woorden', () => syncBookWords(selectedJournal.current), { disabled: wordSyncStatus === 'busy' })),
           wordMessage && note(wordMessage.text, wordMessage.error),
-          journal.words.length ? ui('ul', 'lm-journal-words', { 'aria-label': 'Bewaarde woorden' }, journal.words.map(w =>
+          visibleJournal.words.length ? ui('ul', 'lm-journal-words', { 'aria-label': 'Bewaarde woorden' }, visibleJournal.words.map(w =>
             ui('li', '', { key: w.word }, ui('div', 'lm-break', null, h('strong', null, w.word), w.meaning && ui('p', 'lm-subtle', null, w.meaning)),
               textBtn('Verwijder', () => {
-                writeJournal({ ...journal, words: journal.words.filter(item => item.word !== w.word) });
-                setWordMessage({ text: `‘${w.word}’ is verwijderd.` });
+                setWordMessage(saveWordChange(w.word, '', true));
               }, { 'aria-label': `Verwijder ${w.word}` })))) : ui('p', 'lm-subtle', null, 'Je woordenschatkist is nog leeg.'));
         const bookReview = () => block('section', 'lm-card lm-journal lm-section lm-stack', 'book-review',
           ui('h2', 'lm-section-title', null, 'Mijn boekrecensie'),
@@ -21668,9 +21833,9 @@ exports.version = "19.3.0";
           reviewDraft.rating > 0 && ui('p', 'lm-subtle', null, REVIEW_FACES[reviewDraft.rating - 1][1]),
           ui('label', 'lm-label', null, 'Waarom? (optioneel)', h('textarea', { className: 'lm-input', maxLength: 280, rows: 3, value: reviewDraft.text,
             onChange: e => { setReviewDraft({ ...reviewDraft, text: e.target.value }); setReviewMessage(null); } })),
-          ui('div', 'lm-actions', null, btn('Bewaar recensie', saveReview, 'soft'), journal.review && textBtn('Verwijder recensie', () => {
+          ui('div', 'lm-actions', null, btn('Bewaar recensie', saveReview, 'soft'), visibleJournal.review && textBtn('Verwijder recensie', () => {
             if (!confirm('Wil je je recensie verwijderen?')) return;
-            writeJournal({ ...journal, review: null }); setReviewDraft({ rating: 0, text: '' }); setReviewMessage({ text: 'Je recensie is verwijderd.' });
+            writeJournalReview(null); setReviewDraft({ rating: 0, text: '' }); setReviewMessage({ text: 'Je recensie is verwijderd.' });
           })),
           reviewMessage && note(reviewMessage.text, reviewMessage.error));
         const reading = () => block('section', 'lm-narrow', 'reading',
@@ -21729,7 +21894,7 @@ exports.version = "19.3.0";
           const ordered = q.type === 'volgorde';
           const vocab = q.type === 'woord';
           const canCheck = !answered && !sessionBusy && validQuizChoice(q, draft) && !sameChoice(firstTry, draft);
-          const wordSaved = vocab && journal.words.some(w => normalizedText(w.word.trim()) === normalizedText(q.woord));
+          const wordSaved = vocab && visibleJournal.words.some(w => normalizedText(w.word.trim()) === normalizedText(q.woord));
           const answers = (part, options, correct) => ui('div', 'lm-options', null, QUIZ_OPTIONS.map((opt, index) => {
             const selected = draft[part] === opt;
             return ui('button', `lm-answer${answered && opt === correct ? ' is-correct' : ''}${selected ? ' is-picked' : ''}`, {
@@ -21777,7 +21942,7 @@ exports.version = "19.3.0";
                     : ui('p', null, null, h('strong', null, 'Het juiste antwoord: '), q[`optie${q.juisteOptie}`],
                       paired && h(React.Fragment, null, h('br'), h('strong', null, 'De aanwijzing: '), q.aanwijzingen[QUIZ_OPTIONS.indexOf(q.juisteAanwijzing)])))),
               vocab && answered && ui('div', 'lm-section', null,
-                wordSaved ? ui('p', 'lm-subtle', { role: 'status' }, `‘${q.woord}’ zit in je woordenschatkist. ${journalLocation}`)
+                wordSaved ? ui('p', 'lm-subtle', { role: 'status' }, `‘${q.woord}’ zit in je woordenschatkist. ${wordLocation}`)
                   : btn(`Bewaar ‘${q.woord}’ in mijn woordenschatkist`, () => setWordMessage(saveJournalWord(q.woord, q[`optie${q.juisteOptie}`])), 'soft', { disabled: sessionBusy }),
                 wordMessage?.error && note(wordMessage.text, true)),
               pageError,
@@ -21871,7 +22036,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && q && quizAnswer && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.1')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.2')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
