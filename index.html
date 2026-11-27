@@ -20688,7 +20688,7 @@ exports.version = "19.3.0";
         const [activeBook, setActiveBook] = useState(null);
         const [pages, setPages] = useState({ start: '', end: '' });
 
-        const [isRecording, setIsRecording] = useState(false);
+        const [capturePhase, setCapturePhase] = useState('idle');
         const [lastDuration, setLastDuration] = useState(0);
         const [audioBlob, setAudioBlob] = useState(null);
         const [audioURL, setAudioURL] = useState(null);
@@ -21019,9 +21019,7 @@ exports.version = "19.3.0";
         };
 
         const [readingStep, setReadingStep] = useState('read');
-        const [timerStarted, setTimerStarted] = useState(null);
         const [elapsed, setElapsed] = useState(0);
-        const [pausedAt, setPausedAt] = useState(null);
         const [journal, setJournal] = useState(emptyJournal);
         const [wordDraft, setWordDraft] = useState('');
         const [meaningDraft, setMeaningDraft] = useState('');
@@ -21032,8 +21030,10 @@ exports.version = "19.3.0";
         const timerSignalledRef = useRef(false);
         const [bookmarkDraft, setBookmarkDraft] = useState('');
         const [bookmarkMessage, setBookmarkMessage] = useState(null);
-        const [openingMic, setOpeningMic] = useState(false);
-        const [closingMic, setClosingMic] = useState(false);
+        const openingMic = capturePhase === 'opening';
+        const closingMic = capturePhase === 'finishing';
+        const capturePaused = capturePhase === 'paused';
+        const capturing = capturePhase === 'recording' || capturePaused;
         const [sessionBusy, setSessionBusy] = useState(false);
         const [bookBusy, setBookBusy] = useState(false);
         const [readingError, setReadingError] = useState('');
@@ -21080,15 +21080,54 @@ exports.version = "19.3.0";
             return true;
           } catch (_) { return false; }
         };
-        const startTimerClock = (started = Date.now()) => {
-          timerSignalledRef.current = false;
-          setElapsed(0);
-          setTimerStarted(started);
+        // Only this capture owns both the recorder and the active reading clock.
+        const hasLiveMic = capture => capture.tracks.some(track =>
+          track.readyState === 'live' && track.enabled && !track.muted);
+        const captureSeconds = (capture, now = performance.now()) =>
+          Math.floor((capture.activeMs + (capture.runSince === null ? 0 : Math.max(0, now - capture.runSince))) / 1000);
+        const freezeCaptureClock = capture => {
+          if (capture.runSince === null) return;
+          capture.activeMs += Math.max(0, performance.now() - capture.runSince);
+          capture.runSince = null;
         };
+        const changeCapturePhase = (capture, phase) => {
+          capture.phase = phase;
+          setCapturePhase(phase);
+        };
+        const disposeCapture = capture => {
+          if (!capture || mediaRecorderRef.current !== capture) return false;
+          mediaRecorderRef.current = null;
+          clearTimeout(capture.watchdog);
+          const recorder = capture.recorder;
+          if (recorder) {
+            recorder.onstart = recorder.ondataavailable = recorder.onstop = recorder.onerror = null;
+            if (recorder.state !== 'inactive') {
+              try { recorder.stop(); } catch (_) {}
+            }
+          }
+          capture.tracks.forEach(track => {
+            track.removeEventListener('ended', capture.onMicLost);
+            track.removeEventListener('mute', capture.onMicLost);
+          });
+          capture.stream?.getTracks().forEach(track => track.stop());
+          return true;
+        };
+        const abortCapture = (capture, message) => {
+          if (!disposeCapture(capture)) return;
+          setCapturePhase('idle'); setElapsed(0); setLastDuration(0);
+          setCaptureFailed(true); setReadingError(message);
+        };
+        const lostCaptureNote = 'De opname en timer zijn gestopt omdat de microfoon niet meer opneemt. Probeer opnieuw of rond je leessessie af zonder opname.';
         useEffect(() => {
-          if (timerStarted === null || pausedAt !== null || closingMic || readingStep !== 'read' || view !== 'record') return;
+          if (capturePhase !== 'recording' || readingStep !== 'read' || view !== 'record') return;
           const update = () => {
-            const seconds = Math.max(0, Math.floor((Date.now() - timerStarted) / 1000));
+            const capture = mediaRecorderRef.current;
+            if (capture?.phase !== 'recording') return;
+            if (capture.recorder.state !== 'recording' || !hasLiveMic(capture)) {
+              abortCapture(capture, lostCaptureNote);
+              return;
+            }
+            const seconds = captureSeconds(capture);
             setElapsed(seconds);
             if (seconds >= READING_TIMER_SECONDS && !timerSignalledRef.current) timerSignalledRef.current = playTimerSignal();
           };
@@ -21096,17 +21135,20 @@ exports.version = "19.3.0";
           const timer = setInterval(update, 250);
           document.addEventListener('visibilitychange', update);
           return () => { clearInterval(timer); document.removeEventListener('visibilitychange', update); };
-        }, [timerStarted, pausedAt, closingMic, readingStep, view]);
+        }, [capturePhase, readingStep, view]);
         useEffect(() => {
           if (lastViewRef.current === view) return;
           lastViewRef.current = view;
           if (suppressFocus.current) { suppressFocus.current = false; return; }
           if (mainRef.current) mainRef.current.focus();
         }, [view]);
-        useEffect(() => () => {
-          const capture = mediaRecorderRef.current;
-          mediaRecorderRef.current = null;
-          capture?.stream?.getTracks().forEach(track => track.stop());
+        useEffect(() => {
+          const onPageHide = () => abortCapture(mediaRecorderRef.current, lostCaptureNote);
+          window.addEventListener('pagehide', onPageHide);
+          return () => {
+            window.removeEventListener('pagehide', onPageHide);
+            disposeCapture(mediaRecorderRef.current);
+          };
         }, []);
         useEffect(() => {
           if (!audioURL) return;
@@ -21182,13 +21224,13 @@ exports.version = "19.3.0";
           else setReadingError('');
           return range;
         };
-        const busy = isRecording || openingMic || closingMic || isGenerating || sessionBusy || bookBusy;
+        const busy = capturePhase !== 'idle' || isGenerating || sessionBusy || bookBusy;
         const navigate = (next, quietly = false) => {
-          if (busy) return;
+          if (mediaRecorderRef.current || busy) return;
           if (!quietly && (view === 'record' || view === 'quiz') && next !== view && !confirm('Deze leessessie is nog niet bewaard. Wil je stoppen?')) return;
           if (next !== view) {
             suppressFocus.current = quietly;
-            if (view === 'record' || view === 'quiz') { setAudioBlob(null); setAudioURL(null); setTimerStarted(null); setQuizData(null); setQuizOwner(null); setUserAnswers({}); }
+            if (view === 'record' || view === 'quiz') { setAudioBlob(null); setAudioURL(null); setQuizData(null); setQuizOwner(null); setUserAnswers({}); }
             setView(next);
           }
           setShowPin(false);
@@ -21199,7 +21241,7 @@ exports.version = "19.3.0";
           navigate('add-book');
         };
         const selectBook = (book) => {
-          if (busy || (user && isSyncing)) return;
+          if (mediaRecorderRef.current || busy || (user && isSyncing)) return;
           finishLock.current = false;
           fallbackAttempt.current = null;
           setQuizFailed(false); setCaptureFailed(false);
@@ -21209,8 +21251,8 @@ exports.version = "19.3.0";
           setActiveBook(book); setPages({ start: bookmark === null ? nextPage(sessions, book) : String(bookmark), end: '' });
           const bookJournal = loadJournal(book);
           setJournal(bookJournal); setWordDraft(''); setMeaningDraft(''); setWordMessage(null);
-          setReviewDraft(bookJournal.review || { rating: 0, text: '' }); setReviewMessage(null); setPausedAt(null);
-          setAudioURL(null); setAudioBlob(null); setLastDuration(0); setTimerStarted(null); setElapsed(0); setReadingError(''); setQuizOwner(null);
+          setReviewDraft(bookJournal.review || { rating: 0, text: '' }); setReviewMessage(null);
+          setAudioURL(null); setAudioBlob(null); setLastDuration(0); setElapsed(0); setReadingError(''); setQuizOwner(null);
           setReadingStep('read'); setResult(null); setQuizData(null); setUserAnswers({}); setCurrentQuestionIndex(0);
           setShowPin(false);
           setView('record');
@@ -21221,106 +21263,119 @@ exports.version = "19.3.0";
           navigate('parent');
         };
         const showPages = (message = '') => {
-          setTimerStarted(null); setReadingStep('pages'); setReadingError(message);
+          setReadingStep('pages'); setReadingError(message);
           requestAnimationFrame(() => document.getElementById('lm-pages-title')?.focus());
         };
         const startRecording = async () => {
-          if (mediaRecorderRef.current || closingMic || readingStep !== 'read') return;
+          if (mediaRecorderRef.current || view !== 'record' || readingStep !== 'read') return;
           setReadingError(''); setCaptureFailed(false);
           if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
             setCaptureFailed(true);
-            setReadingError('Deze browser kan niet opnemen. Open LeesMaatje in een browser met microfoontoegang.'); return;
+            setReadingError('Deze browser kan niet opnemen. De timer blijft uit. Open LeesMaatje in een browser met microfoontoegang.'); return;
           }
           prepareTimerSound();
-          const capture = { stream: null, recorder: null, started: null, pausedAt: null, pausedMs: 0, finishRequested: false };
+          const capture = { phase: 'opening', stream: null, recorder: null, tracks: [], activeMs: 0, runSince: null, watchdog: null };
           mediaRecorderRef.current = capture;
-          setOpeningMic(true);
-          const releaseTracks = () => capture.stream?.getTracks().forEach(track => track.stop());
+          changeCapturePhase(capture, 'opening');
+          const startError = 'De microfoon ging niet aan. De timer blijft uit. Probeer opnieuw met microfoontoegang of rond af zonder opname.';
           try {
-            capture.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
-            // A permission request may resolve after the reading screen was closed.
-            if (mediaRecorderRef.current !== capture) { releaseTracks(); return; }
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
+            // The browser can grant mic access after this page has already been closed.
+            if (mediaRecorderRef.current !== capture) { stream.getTracks().forEach(track => track.stop()); return; }
+            capture.stream = stream;
+            capture.tracks = stream.getAudioTracks();
+            capture.onMicLost = () => {
+              if (capture.phase === 'finishing') return;
+              // Pausing disables the input on purpose; do not treat that as a lost mic.
+              const available = capture.phase === 'paused'
+                ? capture.tracks.some(track => track.readyState === 'live' && !track.muted)
+                : hasLiveMic(capture);
+              if (!available) abortCapture(capture, capture.phase === 'opening' ? startError : lostCaptureNote);
+            };
+            capture.tracks.forEach(track => {
+              track.addEventListener('ended', capture.onMicLost);
+              track.addEventListener('mute', capture.onMicLost);
+            });
             const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported?.(t));
             let recorder;
-            try { recorder = new MediaRecorder(capture.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 16000 }); }
-            catch (_) { recorder = new MediaRecorder(capture.stream); }
+            try { recorder = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 16000 }); }
+            catch (_) { recorder = new MediaRecorder(stream); }
             capture.recorder = recorder;
-            const mime = (recorder.mimeType || type || 'audio/webm').split(';')[0];
             const chunks = [];
-            const complete = (withAudio) => {
-              if (mediaRecorderRef.current !== capture) return;
-              mediaRecorderRef.current = null;
-              releaseTracks();
-              setIsRecording(false); setClosingMic(false); setPausedAt(null);
-              if (!capture.finishRequested) {
-                setTimerStarted(null); setElapsed(0);
-                setCaptureFailed(true);
-                setReadingError('De opname is onderbroken. Probeer opnieuw of rond je leessessie af zonder opname.');
-                return;
-              }
+            capture.finish = (withAudio) => {
+              if (!disposeCapture(capture)) return;
+              const mime = (recorder.mimeType || type || 'audio/webm').split(';')[0];
               const blob = withAudio ? new Blob(chunks, { type: mime }) : null;
-              if (!blob?.size) { showPages(); return; }
-              setAudioMimeType(mime);
-              setAudioBlob(blob); setAudioURL(URL.createObjectURL(blob));
-              showPages();
+              setCapturePhase('idle');
+              if (blob?.size) {
+                setAudioMimeType(mime);
+                setAudioBlob(blob); setAudioURL(URL.createObjectURL(blob));
+              }
+              showPages(blob?.size ? '' : 'De opname kon niet worden bewaard. Je kunt je leessessie wel zonder quiz bewaren.');
             };
             recorder.ondataavailable = e => { if (mediaRecorderRef.current === capture && e.data?.size) chunks.push(e.data); };
-            recorder.onstop = () => complete(true);
-            recorder.onerror = () => complete(false);
+            recorder.onstop = () => {
+              if (capture.phase === 'finishing') capture.finish(true);
+              else abortCapture(capture, capture.phase === 'opening' ? startError : lostCaptureNote);
+            };
+            recorder.onerror = () => {
+              if (capture.phase === 'finishing') capture.finish(false);
+              else abortCapture(capture, capture.phase === 'opening' ? startError : lostCaptureNote);
+            };
+            recorder.onstart = () => {
+              if (mediaRecorderRef.current !== capture || capture.phase !== 'opening') return;
+              if (recorder.state !== 'recording' || !hasLiveMic(capture)) { abortCapture(capture, startError); return; }
+              clearTimeout(capture.watchdog);
+              setAudioURL(null); setAudioBlob(null); setElapsed(0);
+              timerSignalledRef.current = false;
+              capture.runSince = performance.now();
+              changeCapturePhase(capture, 'recording');
+              requestAnimationFrame(() => document.getElementById('lm-reading-pause')?.focus());
+            };
+            capture.watchdog = setTimeout(() => abortCapture(capture, startError), 5000);
             recorder.start(1000);
-            setAudioURL(null); setAudioBlob(null);
-            capture.started = Date.now();
-            setPausedAt(null); startTimerClock(capture.started);
-            setIsRecording(true);
-            requestAnimationFrame(() => document.getElementById('lm-reading-pause')?.focus());
           } catch (_) {
-            releaseTracks();
-            if (mediaRecorderRef.current !== capture) return;
-            mediaRecorderRef.current = null;
-            setCaptureFailed(true);
-            setReadingError('De microfoon ging niet aan. Probeer opnieuw met microfoontoegang, of rond je leessessie af zonder opname.');
-          } finally {
-            if (mediaRecorderRef.current === capture || mediaRecorderRef.current === null) setOpeningMic(false);
+            abortCapture(capture, startError);
           }
         };
         const toggleReadingPause = () => {
           const capture = mediaRecorderRef.current;
-          if (!capture?.recorder || capture.finishRequested) return;
+          if (!capture?.recorder || !['recording', 'paused'].includes(capture.phase)) return;
           const recorder = capture.recorder;
-          const now = Date.now();
           try {
-            if (capture.pausedAt === null && recorder.state === 'recording') {
+            if (capture.phase === 'recording') {
+              if (recorder.state !== 'recording' || !hasLiveMic(capture)) throw new Error('No live recording');
               recorder.pause();
-              capture.stream.getAudioTracks().forEach(track => { track.enabled = false; });
-              capture.pausedAt = now;
-              setElapsed(Math.max(0, Math.floor((now - capture.started - capture.pausedMs) / 1000)));
-              setPausedAt(now);
-            } else if (capture.pausedAt !== null && recorder.state === 'paused') {
+              if (recorder.state !== 'paused') throw new Error('Recorder did not pause');
+              freezeCaptureClock(capture);
+              capture.tracks.forEach(track => { track.enabled = false; });
+              setElapsed(captureSeconds(capture));
+              changeCapturePhase(capture, 'paused');
+            } else {
+              if (recorder.state !== 'paused') throw new Error('Recorder is not paused');
+              capture.tracks.forEach(track => { track.enabled = true; });
+              if (!hasLiveMic(capture)) throw new Error('No live microphone');
               recorder.resume();
-              capture.stream.getAudioTracks().forEach(track => { track.enabled = true; });
-              capture.pausedMs += now - capture.pausedAt;
-              capture.pausedAt = null;
-              setTimerStarted(capture.started + capture.pausedMs);
-              setPausedAt(null);
+              if (recorder.state !== 'recording') throw new Error('Recorder did not resume');
+              capture.runSince = performance.now();
+              changeCapturePhase(capture, 'recording');
             }
             setReadingError('');
-          } catch (_) { setReadingError('De opname kon niet pauzeren of hervatten. Probeer opnieuw of rond je sessie af.'); }
+          } catch (_) { abortCapture(capture, lostCaptureNote); }
         };
         const finishReading = () => {
-          if (closingMic) return;
           const capture = mediaRecorderRef.current;
-          if (!capture?.recorder || capture.finishRequested) return;
-          capture.finishRequested = true;
-          setLastDuration(capture.started === null ? 0 : Math.max(0, Math.floor(((capture.pausedAt ?? Date.now()) - capture.started - capture.pausedMs) / 1000)));
-          setClosingMic(true);
+          if (!capture?.recorder || !['recording', 'paused'].includes(capture.phase)) return;
+          freezeCaptureClock(capture);
+          const duration = captureSeconds(capture);
+          setElapsed(duration); setLastDuration(duration);
+          changeCapturePhase(capture, 'finishing');
+          // Wait for the final audio chunk, but don't trap the reader if stop never arrives.
+          capture.watchdog = setTimeout(() => capture.finish(false), 5000);
           try {
             if (capture.recorder.state !== 'inactive') capture.recorder.stop();
-          } catch (_) {
-            mediaRecorderRef.current = null;
-            capture.stream?.getTracks().forEach(track => track.stop());
-            setIsRecording(false); setClosingMic(false); setPausedAt(null);
-            showPages();
-          }
+            else capture.finish(false);
+          } catch (_) { capture.finish(false); }
         };
         const restartRecording = () => {
           if (view !== 'record' || readingStep !== 'pages' || busy) return;
@@ -21383,7 +21438,7 @@ exports.version = "19.3.0";
               appStorage.setItem(bookmarkKey(activeBook), String(range.end + 1));
             }
             setResult(saved); setQuizData(null); setQuizOwner(null); setUserAnswers({});
-            setAudioURL(null); setAudioBlob(null); setTimerStarted(null);
+            setAudioURL(null); setAudioBlob(null);
             setView('result');
           } catch (_) {
             finishLock.current = false;
@@ -21421,7 +21476,7 @@ exports.version = "19.3.0";
         useEffect(() => {
           if (!window.GleanBridge) return;
           window.gleanArtifact = { ...window.gleanArtifact, revealElement: async (target) => {
-            if (busy || target.startsWith('parent') || target.endsWith('-chart')) return; // respecteer de ouder-PIN
+            if (mediaRecorderRef.current || busy || target.startsWith('parent') || target.endsWith('-chart')) return; // respecteer de ouder-PIN
             const isJournalTarget = target === 'reading-vocabulary' || target === 'book-review';
             const targetView = isJournalTarget && view === 'result' ? 'result' : routeIds[target] || (target.startsWith('book-') ? 'shelf' : target.startsWith('sticker-') ? 'garden' : null);
             if (!targetView || (targetView === 'record' && !activeBook) || (targetView === 'quiz' && !quizData) || (targetView === 'result' && !result)) return;
@@ -21468,7 +21523,7 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.1'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -21578,7 +21633,7 @@ exports.version = "19.3.0";
               btn(bookBusy ? 'Even bewaren…' : 'Zet op mijn boekenplank', submitManualBook, 'primary', { disabled: bookBusy })),
             bookNotice && note(bookNotice, true)));
 
-        const timerActive = timerStarted !== null;
+        const timerActive = capturing || closingMic;
         const timerFinished = timerActive && elapsed >= READING_TIMER_SECONDS;
         const timerDisplay = timerFinished ? `+${formatTime(elapsed - READING_TIMER_SECONDS)}` : formatTime(READING_TIMER_SECONDS - elapsed);
         const readingBookmark = () => {
@@ -21628,22 +21683,22 @@ exports.version = "19.3.0";
               timerActive && h(React.Fragment, null,
                 ui('p', 'lm-timer', { role: 'timer', 'aria-label': `${timerFinished ? 'Extra leestijd' : 'Resterende tijd'}: ${timerDisplay}` }, timerDisplay),
                 timerFinished ? note('15 minuten voorbij. Lees gerust verder.') : ui('p', 'lm-body-copy lm-subtle', null, 'Na 15 minuten hoor je een signaal. Je hoeft dan niet te stoppen.')),
-              ui('p', 'lm-subtle lm-small', { role: 'status' }, openingMic ? 'Wachten op toestemming voor de microfoon.' : closingMic ? 'De opname wordt afgerond.' : pausedAt !== null ? 'Gepauzeerd. De timer en de opname staan stil.' : isRecording ? 'Je leest en neemt op.' : 'Lees hardop. De timer en de opname starten samen. Na het lezen volgt een quiz over je opname. We versturen je opname alleen als je toestemming geeft.'),
-              isRecording && pausedAt === null && !closingMic && ui('p', 'lm-subtle lm-small', null, 'Een woord bewaren? Tik eerst op Pauzeren.'),
-              !isRecording && !openingMic && quizServiceNote && note(quizServiceNote, quizStatus !== 'checking'),
+              ui('p', 'lm-subtle lm-small', { role: 'status' }, openingMic ? 'Wachten op toestemming voor de microfoon.' : closingMic ? 'De opname wordt afgerond.' : capturePaused ? 'Gepauzeerd. De timer en de opname staan stil.' : capturing ? 'Opname en timer lopen.' : 'Lees hardop. De timer en de opname starten samen. Als de quiz beschikbaar is, kun je na het lezen vragen maken. We versturen je opname alleen als je toestemming geeft.'),
+              capturePhase === 'recording' && ui('p', 'lm-subtle lm-small', null, 'Een woord bewaren? Tik eerst op Pauzeren.'),
+              capturePhase === 'idle' && quizServiceNote && note(quizServiceNote, quizStatus !== 'checking'),
               pageError,
               ui('div', 'lm-actions', null,
-                isRecording ? h(React.Fragment, null,
-                  btn(pausedAt !== null ? 'Verder lezen en opnemen' : 'Pauzeren', toggleReadingPause, 'primary', { id: 'lm-reading-pause', disabled: closingMic }),
-                  btn(closingMic ? 'Opname afronden…' : 'Ik ben klaar met lezen →', finishReading, 'plain', { disabled: closingMic })) :
+                timerActive ? h(React.Fragment, null,
+                  btn(capturePaused ? 'Verder lezen en opnemen' : 'Pauzeren', toggleReadingPause, 'primary', { id: 'lm-reading-pause', disabled: closingMic }),
+                  btn(closingMic ? 'Opname afronden…' : 'Stoppen en pagina’s invullen →', finishReading, 'plain', { disabled: closingMic })) :
                   h(React.Fragment, null,
                     btn(openingMic ? 'Microfoon openen…' : 'Lezen en opnemen', startRecording, 'primary', { id: 'lm-reading-start', disabled: openingMic || closingMic }),
-                    captureFailed && btn('Ik ben klaar met lezen →', () => showPages(), 'plain', { disabled: openingMic }))),
+                    captureFailed && btn('Afronden zonder opname →', () => { if (!mediaRecorderRef.current) showPages(); }, 'plain', { disabled: openingMic }))),
               ui('label', 'lm-check', null, h('input', { type: 'checkbox', checked: keepScreenAwake, onChange: e => setKeepScreenAwake(e.target.checked) }), 'Scherm aanhouden tijdens het lezen'),
               keepScreenAwake && ui('p', 'lm-subtle lm-small', null, wakeLockActive ? 'Je scherm blijft aan op deze pagina.' : 'Je browser houdt het scherm nu niet actief aan.')),
             readingBookmark()),
-            (!isRecording || pausedAt !== null) && !openingMic && !closingMic && wordChest(),
-            !isRecording && !openingMic && !closingMic && bookReview()) :
+            (capturePhase === 'idle' || capturePaused) && wordChest(),
+            capturePhase === 'idle' && bookReview()) :
           block('section', 'lm-card', 'reading-pages',
             ui('h2', 'lm-section-title', { id: 'lm-pages-title', tabIndex: -1 }, 'Wat heb je gelezen?'),
             ui('p', 'lm-body-copy', null, 'Vul de eerste en laatste pagina in. Daarna krijg je vier vragen over jouw opname als de quiz beschikbaar is.'),
@@ -21816,7 +21871,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && q && quizAnswer && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.1')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
