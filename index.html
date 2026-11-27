@@ -53,6 +53,7 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 .lm-sticker-intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px}.lm-sticker-intro p{margin:4px 0 0}.lm-sticker-progress{padding:5px 11px;border-radius:20px;background:var(--artifact-lilac);color:var(--artifact-night);font-weight:850;font-size:.875rem}
 .lm-stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.lm-sticker{min-width:0;width:100%;display:grid;justify-items:center;align-content:start;gap:3px;padding:12px 8px;text-align:center;border-radius:16px;background:var(--artifact-paper);color:var(--artifact-muted);border:1px dashed var(--artifact-lavender);overflow-wrap:anywhere;line-height:1.28}.lm-sticker.is-ready{background:var(--artifact-honey);color:var(--artifact-honey-ink);border-style:solid;border-color:var(--artifact-honey-ink);touch-action:manipulation}.lm-sticker.is-ready:hover,.lm-sticker.is-ready:focus-visible{background:var(--artifact-peach);color:var(--artifact-honey-ink)}.lm-sticker.is-placed{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-style:solid;border-color:var(--artifact-green);cursor:default}
 .lm-sticker i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:4px;border:1px dashed currentColor;border-radius:15px;font-size:1.6rem;line-height:1;font-style:normal}.lm-sticker.is-ready i{background:var(--artifact-card);color:var(--artifact-honey-ink);border-style:solid;transform:rotate(-8deg)}.lm-sticker.is-placed i{background:var(--artifact-green-strong);color:var(--artifact-light-ink);border-color:transparent}
+.lm-sticker-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 0}.lm-sticker-nav button{padding:5px 10px;min-width:44px;min-height:44px;font-size:1.25rem;border-color:var(--artifact-line);touch-action:manipulation}.lm-sticker-nav button[aria-disabled=true]{opacity:.5;cursor:default;transform:none}.lm-sticker-nav span.lm-sticker-page-number{min-width:0;text-align:center;color:var(--artifact-muted);font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums}.lm-sticker-feedback:empty{margin:0}
 /* Only a newly placed sticker gets motion; the placed state and message work without it. */
 @media (prefers-reduced-motion:no-preference){
   .lm-sticker.just-placed i{position:relative;animation:lm-stick .36s ease-out both}
@@ -73,7 +74,7 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 @media (max-width:405px){.lm-summary{gap:7px}.lm-shortcut{padding:9px;gap:6px}.lm-shortcut .lm-ico{width:32px;height:36px;font-size:1.15rem}.lm-shortcut strong{font-size:1rem}.lm-shortcut small{font-size:.75rem}.lm-shortcut .lm-arrow{display:none}.lm-hero h1{font-size:clamp(1.94rem,9vw,2.4rem)}.lm-hero-copy{padding-inline:13px 4px}.lm-hero .lm-btn{font-size:.9rem;padding-inline:8px}.lm-garden-copy{padding:15px}.lm-stickers{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .lm-garden-care{--artifact-water-wash:#e5f1fc;--artifact-water-ink:#234b6d;--artifact-water-drop:#4f8bc6}
 .lm-care-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 20px}.lm-care-head p{margin:4px 0 0}.lm-water-count{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:20px;background:var(--artifact-water-wash);color:var(--artifact-water-ink);font-weight:850;font-size:.88rem}.lm-drop-icon{width:15px;height:20px;flex:none}
-.lm-plots{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.lm-plots>li{min-width:0;display:flex}.lm-plot{position:relative;width:100%;padding:12px;text-align:left;display:grid;grid-template-rows:auto 1fr;gap:6px;border:1px solid var(--artifact-line);border-radius:16px;background:var(--artifact-paper);color:var(--artifact-ink);touch-action:manipulation;transition:border-color .15s,background .15s}.lm-plot:hover:not(:disabled),.lm-plot:focus-visible{border-color:var(--artifact-green)}.lm-plot:active:not(:disabled){background:var(--artifact-leaf)}.lm-plot:focus-visible{outline:2px solid var(--artifact-green);outline-offset:3px}.lm-plot.is-bloomed{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-color:var(--artifact-leaf)}
+.lm-plots{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.lm-plots>li{min-width:0;display:flex}.lm-plot{position:relative;width:100%;padding:12px;text-align:left;display:grid;grid-template-rows:auto 1fr;gap:6px;border:1px solid var(--artifact-line);border-radius:16px;background:var(--artifact-paper);color:var(--artifact-ink);touch-action:manipulation;transition:border-color .15s,background .15s}.lm-plot:hover:not(:disabled),.lm-plot:focus-visible{border-color:var(--artifact-green)}.lm-plot:active:not(:disabled){background:var(--artifact-leaf)}.lm-plot:focus-visible{outline:2px solid var(--artifact-green);outline-offset:3px}.lm-plot[aria-disabled=true],#lm-garden-refresh[aria-disabled=true]{cursor:default;opacity:.65}.lm-plot[aria-disabled=true]:active{background:var(--artifact-paper);color:var(--artifact-ink)}.lm-plot.is-bloomed{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-color:var(--artifact-leaf)}
 .lm-plant-scene{position:relative;display:grid;place-items:center;min-width:0;isolation:isolate}.lm-plant-art{display:block;width:min(100%,108px);height:auto}.lm-plot-copy{display:grid;align-content:space-between;gap:4px;line-height:1.3;min-width:0}.lm-plot-copy strong{overflow-wrap:anywhere;font:850 1rem/1.2 var(--artifact-display)}.lm-plot-copy small{color:var(--artifact-muted);font-size:.8rem}.lm-plot-action{font-weight:800;font-size:.82rem;color:var(--artifact-green-strong);margin-top:3px}.lm-growsteps{display:flex;gap:4px;margin:2px 0}.lm-growsteps i{display:block;width:13px;height:5px;border-radius:8px;background:var(--artifact-line)}.lm-growsteps .is-grown{background:var(--artifact-green)}.lm-care-live{min-height:1.55em;margin:12px 0 0}.lm-care-foot{display:block;margin-top:8px;color:var(--artifact-muted)}
 .lm-plant-effect{pointer-events:none;position:absolute;inset:0;display:grid;place-items:center;font-size:1.25rem;font-weight:900;color:var(--artifact-water-drop);animation:lm-garden-water .42s ease-out both}.lm-plant-effect.is-sparkle{color:var(--artifact-lavender);animation-name:lm-garden-sparkle}@keyframes lm-garden-water{from{transform:translate(24%,-27%);opacity:.2}35%{opacity:1}to{transform:translate(4%,16%);opacity:0}}@keyframes lm-garden-sparkle{from{transform:scale(.7);opacity:.3}35%{opacity:1}to{transform:translateY(-28%) scale(1.25);opacity:0}}
 @media (max-width:560px){.lm-plots{grid-template-columns:minmax(0,1fr)}.lm-plot{grid-template-columns:minmax(54px,76px) minmax(0,1fr);grid-template-rows:auto;align-items:center;gap:11px;padding:8px 12px}.lm-plot-copy{gap:3px}.lm-water-count{padding:5px 10px}}
@@ -20361,7 +20362,22 @@ exports.version = "19.3.0";
         { count: 3, shape: '❋', name: 'Boekenbloem' },
         { count: 7, shape: '✺', name: 'Sterrenboom' },
         { count: 15, shape: '☾', name: 'Maantuin' },
+        ...[
+          ['🦔', 'Boekenegel'], ['🍄', 'Sprookjespaddenstoel'], ['🐌', 'Verhalenslak'], ['🦊', 'Maanvos'],
+          ['🍃', 'Bladwijzerblad'], ['🦋', 'Lettervlinder'], ['🐝', 'Rijmbij'], ['🦉', 'Voorleesuil'],
+          ['🌈', 'Regenboogbrug'], ['🪁', 'Woordenvlieger'], ['🎈', 'Droomluchtballon'], ['🗝️', 'Gouden sleutel'],
+          ['🐙', 'Inktvisje'], ['🐚', 'Fluisterschelp'], ['🐋', 'Verhalenwalvis'], ['🏝️', 'Schatteneiland'],
+          ['☄️', 'Sterrenstaart'], ['🔭', 'Sterrenkijker'], ['🚀', 'Boekenraket'], ['🐉', 'Leesdraak'],
+        ].map(([shape, name], i) => ({ count: 20 + 5 * i, shape, name })),
       ];
+      const STICKERS_PER_PAGE = 4;
+      const STICKER_PAGES = Math.ceil(MILESTONES.length / STICKERS_PER_PAGE);
+      const STICKER_TURN_DELAY = 460; // Leave time for the 440 ms placement sparkles.
+      const firstUnplacedPage = placed => {
+        const index = MILESTONES.findIndex(m => !placed.includes(m.count));
+        return index < 0 ? null : Math.floor(index / STICKERS_PER_PAGE);
+      };
+      const stickersOnPage = page => MILESTONES.slice(page * STICKERS_PER_PAGE, (page + 1) * STICKERS_PER_PAGE);
       function readStickers(key) {
         let saved;
         try { saved = JSON.parse(appStorage.getItem(key) || '[]'); }
@@ -20381,7 +20397,20 @@ exports.version = "19.3.0";
         catch (_) { saved = null; }
         return Object.fromEntries(GARDEN_PLANTS.map(({ id }) => [id, Number.isInteger(saved?.[id]) ? Math.min(BLOOM_LEVEL, Math.max(0, saved[id])) : 0]));
       }
-      const gardenDrops = (stars, stages) => Math.max(0, stars - GARDEN_PLANTS.reduce((used, { id }) => used + stages[id], 0));
+      const gardenSpent = stages => GARDEN_PLANTS.reduce((used, { id }) => used + stages[id], 0);
+      const gardenDrops = (stars, stages) => Math.max(0, stars - gardenSpent(stages));
+      const GARDEN_STATUS = new Set(['ok', 'import_waiting', 'import_partial', 'imported', 'stale', 'bloom', 'no_drop', 'watered']);
+      function normalizeCloudGarden(data, owner) {
+        if (data?.user_id !== owner || !GARDEN_STATUS.has(data.status) || !Number.isSafeInteger(data.revision) || data.revision < 0
+          || !Number.isSafeInteger(data.drops) || data.drops < 0) return null;
+        if (!GARDEN_PLANTS.every(({ id }) => Number.isInteger(data.stages?.[id]) && data.stages[id] >= 0 && data.stages[id] <= BLOOM_LEVEL)) return null;
+        return { user_id: owner, status: data.status, revision: data.revision, drops: data.drops,
+          stages: Object.fromEntries(GARDEN_PLANTS.map(({ id }) => [id, data.stages[id]])) };
+      }
+      function readCloudGarden(owner) {
+        try { return normalizeCloudGarden(JSON.parse(appStorage.getItem(`lm_garden_cloud:${owner}`) || 'null'), owner); }
+        catch (_) { return null; }
+      }
       const MISSIONS = [
         ['Voorspel het verhaal', 'Kijk naar de kaft. Wat denk jij dat er gaat gebeuren?'],
         ['Vang een mooi woord', 'Zoek een woord dat grappig klinkt. Zeg het eens hardop.'],
@@ -20544,10 +20573,19 @@ exports.version = "19.3.0";
           catch (e) { return []; }
         });
 
-        const [cloudOrLegacySessions, setSessions] = useState(() => {
-          try { return JSON.parse(appStorage.getItem('lm_sessions')) || []; }
-          catch (e) { return []; }
-        });
+        // Old unscoped history is kept locally, never uploaded into an empty account.
+        const historyKey = user ? `lm_sessions:account:${user.id}` : 'lm_sessions';
+        const readHistory = key => {
+          try { const rows = JSON.parse(appStorage.getItem(key) || '[]'); return Array.isArray(rows) ? rows : []; }
+          catch (_) { return []; }
+        };
+        const [history, setHistory] = useState(() => ({ key: historyKey, entries: readHistory(historyKey) }));
+        const cloudOrLegacySessions = history.key === historyKey ? history.entries : readHistory(historyKey);
+        const setSessions = entries => {
+          if (wordAccount.current !== (user?.id ?? null)) return;
+          setHistory(prev => ({ key: historyKey, entries: typeof entries === 'function'
+            ? entries(prev.key === historyKey ? prev.entries : readHistory(historyKey)) : entries }));
+        };
         const deviceSessionsKey = `lm_device_sessions:${user ? `account:${user.id}` : 'guest'}`;
         const [deviceHistory, setDeviceHistory] = useState(() => ({ key: deviceSessionsKey, entries: readDeviceSessions(deviceSessionsKey) }));
         useEffect(() => {
@@ -20561,14 +20599,22 @@ exports.version = "19.3.0";
         const sessions = localOnly.length ? [...cloudOrLegacySessions, ...localOnly].sort((a, b) => sessionTime(a) - sessionTime(b)) : cloudOrLegacySessions;
         const gardenKey = `lm_garden_care:${user ? `account:${user.id}` : 'guest'}`;
         const [gardenState, setGardenState] = useState(() => ({ key: gardenKey, stages: readGarden(gardenKey) }));
+        const [cloudGarden, setCloudGarden] = useState(null);
+        const gardenJob = useRef(null);
         const stickerKey = `lm_sticker_book:${user ? `account:${user.id}` : 'guest'}`;
         const [stickerState, setStickerState] = useState(() => ({ key: stickerKey, placed: readStickers(stickerKey) }));
         const [lastSticker, setLastSticker] = useState(null);
+        const [stickerPageChoice, setStickerPageChoice] = useState(null);
+        const [stickerTurn, setStickerTurn] = useState(null);
+        const stickerFocus = useRef(false);
         useEffect(() => {
           const reload = () => setStickerState({ key: stickerKey, placed: readStickers(stickerKey) });
           const changed = event => { if (event.key === stickerKey || event.key === null) reload(); };
           reload();
           setLastSticker(null);
+          setStickerPageChoice(null);
+          setStickerTurn(null);
+          stickerFocus.current = false;
           window.addEventListener('storage', changed);
           return () => window.removeEventListener('storage', changed);
         }, [stickerKey]);
@@ -20582,7 +20628,11 @@ exports.version = "19.3.0";
           setGardenFeedback(null);
           setCareAction(null);
           window.addEventListener('storage', changed);
-          return () => window.removeEventListener('storage', changed);
+          return () => {
+            window.removeEventListener('storage', changed);
+            const job = gardenJob.current;
+            if (job?.key === gardenKey) { gardenJob.current = null; job.controller.abort(); }
+          };
         }, [gardenKey]);
         useEffect(() => {
           if (!careAction) return;
@@ -20594,29 +20644,134 @@ exports.version = "19.3.0";
           setCareAction(null);
           setGardenFeedback(null);
           setLastSticker(null);
+          setStickerPageChoice(null);
+          setStickerTurn(null);
+          stickerFocus.current = false;
         }, [view]);
-        const growth = gardenState.key === gardenKey ? gardenState.stages : readGarden(gardenKey);
-        const drops = gardenDrops(sessions.length, growth);
-        const tendPlant = plant => {
-          if (wordAccount.current !== (user?.id ?? null)) return;
-          const stages = readGarden(gardenKey);
-          const animate = celebrate => setCareAction({ key: gardenKey, plant: plant.id, celebrate, serial: ++gardenSerial.current });
-          const say = text => setGardenFeedback({ key: gardenKey, text });
-          if (stages[plant.id] === BLOOM_LEVEL) {
-            animate(true);
-            say(`${plant.name} schittert! Dat kost geen druppel.`);
+        const browserGrowth = gardenState.key === gardenKey ? gardenState.stages : readGarden(gardenKey);
+        const gardenOwner = user?.id ?? null;
+        const gardenCloudState = cloudGarden?.key === gardenKey ? cloudGarden : null;
+        const accountSnapshot = gardenCloudState?.snapshot ?? (gardenOwner ? readCloudGarden(gardenOwner) : null);
+        const gardenPhase = gardenOwner ? gardenCloudState?.phase ?? 'idle' : 'local';
+        const growth = gardenOwner ? accountSnapshot?.stages ?? browserGrowth : browserGrowth;
+        const drops = gardenOwner ? accountSnapshot?.drops ?? null : gardenDrops(sessions.length, growth);
+        const sayGarden = text => setGardenFeedback({ key: gardenKey, text });
+        const plantEffect = (plant, celebrate) => setCareAction({ key: gardenKey, plant: plant.id, celebrate, serial: ++gardenSerial.current });
+        const showNewGrowth = (plant, stage) => {
+          plantEffect(plant, stage === BLOOM_LEVEL);
+          sayGarden(stage === BLOOM_LEVEL ? `${plant.name} staat in bloei!` : stage === 2 ? `${plant.name} heeft een knop. Nog één druppel tot de bloei!` : `${plant.name} is ontkiemd!`);
+        };
+        const requestGarden = async (plant = null, quiet = false) => {
+          if (!gardenOwner || !supabaseClient || wordAccount.current !== gardenOwner || isSyncing) return;
+          if (gardenJob.current) {
+            if (plant && gardenPhase === 'ready' && !gardenJob.current.plant) sayGarden('Je tuin wordt net ververst. Tik zo nog eens.');
             return;
           }
-          if (user && isSyncing) { say('Je leessterren worden nog opgehaald.'); return; }
-          if (gardenDrops(sessions.length, stages) < 1) { say('Je hebt nog geen vrije druppel. Bewaar een nieuwe leessessie.'); return; }
+          const savePhase = (phase, snapshot = accountSnapshot) => setCloudGarden({ key: gardenKey, phase, snapshot });
+          if (navigator.onLine === false) { savePhase('offline'); return; }
+          if (plant && (gardenPhase !== 'ready' || !accountSnapshot)) return;
+          const controller = new AbortController();
+          const job = { key: gardenKey, controller, plant };
+          const stillCurrent = () => gardenJob.current === job && wordAccount.current === gardenOwner;
+          gardenJob.current = job;
+          if (!quiet) savePhase(plant ? 'watering' : 'loading');
+          const timer = setTimeout(() => controller.abort(), 9000);
+          try {
+            const legacy = !plant && !accountSnapshot?.revision ? readGarden(gardenKey) : null;
+            const { data, error } = await supabaseClient.rpc('leesmaatje_garden_sync', {
+              p_account: gardenOwner,
+              ...(plant ? { p_plant: plant.id, p_revision: accountSnapshot.revision } : legacy && gardenSpent(legacy) ? { p_legacy: legacy } : {}),
+            }).abortSignal(controller.signal);
+            if (!stillCurrent()) return;
+            if (error) throw error;
+            const snapshot = normalizeCloudGarden(data, gardenOwner);
+            if (!snapshot) throw new Error('Ongeldig antwoord voor de Leestuin');
+            if (snapshot.status === 'import_waiting') { savePhase('import_waiting'); return; }
+            appStorage.setItem(`lm_garden_cloud:${gardenOwner}`, JSON.stringify(snapshot));
+            savePhase(navigator.onLine === false ? 'offline' : 'ready', snapshot);
+            if (snapshot.status === 'watered' && plant) showNewGrowth(plant, snapshot.stages[plant.id]);
+            else if (snapshot.status === 'bloom' && plant) { plantEffect(plant, true); sayGarden(`${plant.name} schittert! Dat kost geen druppel.`); }
+            else if (snapshot.status === 'stale') sayGarden('Je tuin was al bijgewerkt. Kijk naar het nieuwe saldo en tik nog eens als je water wilt geven.');
+            else if (snapshot.status === 'no_drop') sayGarden('Je hebt nog geen vrije druppel. Bewaar een nieuwe leessessie.');
+            else if (snapshot.status === 'imported') sayGarden('De tuin van dit apparaat is overgenomen in je account.');
+            else if (snapshot.status === 'import_partial') sayGarden('Deel van je tuin overgenomen: alleen druppels uit online bewaarde leessessies tellen mee.');
+            else if (!plant && !quiet) sayGarden('Je tuin is bijgewerkt.');
+          } catch (error) {
+            if (stillCurrent()) savePhase(navigator.onLine === false ? 'offline'
+              : ['PGRST202', '42883', '42P01'].includes(error?.code) ? 'setup' : 'error');
+          } finally {
+            clearTimeout(timer);
+            if (gardenJob.current === job) gardenJob.current = null;
+          }
+        };
+        useEffect(() => {
+          if (view !== 'garden' || !gardenOwner || isSyncing) return;
+          requestGarden();
+        }, [view, gardenOwner, isSyncing, cloudOrLegacySessions.length]);
+        useEffect(() => {
+          if (view !== 'garden' || !gardenOwner || isSyncing) return;
+          const refresh = () => {
+            if (document.visibilityState === 'visible' && !document.hidden) requestGarden(null, gardenPhase === 'ready');
+          };
+          const offline = () => setCloudGarden({ key: gardenKey, phase: 'offline', snapshot: accountSnapshot });
+          window.addEventListener('online', refresh);
+          window.addEventListener('offline', offline);
+          window.addEventListener('focus', refresh);
+          document.addEventListener('visibilitychange', refresh);
+          const timer = setInterval(refresh, 30000);
+          return () => {
+            window.removeEventListener('online', refresh);
+            window.removeEventListener('offline', offline);
+            window.removeEventListener('focus', refresh);
+            document.removeEventListener('visibilitychange', refresh);
+            clearInterval(timer);
+          };
+        }, [view, gardenOwner, isSyncing, gardenPhase, accountSnapshot]);
+        const tendPlant = plant => {
+          if (wordAccount.current !== gardenOwner) return;
+          if (gardenOwner) {
+            if (growth[plant.id] === BLOOM_LEVEL) { plantEffect(plant, true); sayGarden(`${plant.name} schittert! Dat kost geen druppel.`); return; }
+            return requestGarden(plant);
+          }
+          const stages = readGarden(gardenKey);
+          if (stages[plant.id] === BLOOM_LEVEL) { plantEffect(plant, true); sayGarden(`${plant.name} schittert! Dat kost geen druppel.`); return; }
+          if (gardenDrops(sessions.length, stages) < 1) { sayGarden('Je hebt nog geen vrije druppel. Bewaar een nieuwe leessessie.'); return; }
           stages[plant.id] += 1;
           appStorage.setItem(gardenKey, JSON.stringify(stages));
           setGardenState({ key: gardenKey, stages });
-          const stage = stages[plant.id];
-          animate(stage === BLOOM_LEVEL);
-          say(stage === BLOOM_LEVEL ? `${plant.name} staat in bloei!` : stage === 2 ? `${plant.name} heeft een knop. Nog één druppel tot de bloei!` : `${plant.name} is ontkiemd!`);
+          showNewGrowth(plant, stages[plant.id]);
         };
         const placedStickers = stickerState.key === stickerKey ? stickerState.placed : readStickers(stickerKey);
+        const stickerPage = stickerPageChoice?.key === stickerKey ? stickerPageChoice.page : firstUnplacedPage(placedStickers) ?? 0;
+        useEffect(() => {
+          if (view !== 'garden' || stickerTurn?.key !== stickerKey) return;
+          const wait = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 0 : STICKER_TURN_DELAY;
+          const id = setTimeout(() => {
+            const placed = readStickers(stickerKey);
+            const target = firstUnplacedPage(placed);
+            if (target !== null && target !== stickerTurn.from && stickersOnPage(stickerTurn.from).every(m => placed.includes(m.count))) {
+              stickerFocus.current = document.activeElement?.id === `lm-sticker-${stickerTurn.count}`;
+              setLastSticker(previous => previous?.key === stickerKey ? { ...previous, animate: false } : previous);
+              setStickerPageChoice(null);
+            }
+            setStickerTurn(null);
+          }, wait);
+          return () => clearTimeout(id);
+        }, [view, stickerKey, stickerTurn]);
+        useEffect(() => {
+          if (view !== 'garden' || !stickerFocus.current) return;
+          stickerFocus.current = false;
+          const target = document.querySelector('#lm-sticker-page .lm-sticker.is-ready') || document.getElementById('lm-sticker-page-number');
+          target?.focus({ preventScroll: true });
+        }, [view, stickerKey, stickerPage]);
+        const turnStickerPage = (page, fromTile = false) => {
+          if (!Number.isInteger(page) || page < 0 || page >= STICKER_PAGES || page === stickerPage) return false;
+          stickerFocus.current = fromTile;
+          setStickerTurn(null);
+          setLastSticker(null);
+          setStickerPageChoice({ key: stickerKey, page });
+          return true;
+        };
         const placeSticker = milestone => {
           if (wordAccount.current !== (user?.id ?? null) || (user && isSyncing) || sessions.length < milestone.count) return;
           const placed = readStickers(stickerKey);
@@ -20624,7 +20779,13 @@ exports.version = "19.3.0";
           const next = [...placed, milestone.count];
           appStorage.setItem(stickerKey, JSON.stringify(next));
           setStickerState({ key: stickerKey, placed: next });
-          setLastSticker({ key: stickerKey, milestone });
+          setLastSticker({ key: stickerKey, milestone, animate: true });
+          const target = firstUnplacedPage(next);
+          if (stickersOnPage(stickerPage).every(m => next.includes(m.count))) {
+            // Hold the just-completed page long enough to show the sticker being placed.
+            setStickerPageChoice({ key: stickerKey, page: stickerPage });
+            if (target !== null && target !== stickerPage) setStickerTurn({ key: stickerKey, from: stickerPage, count: milestone.count });
+          }
         };
         const writeDeviceHistory = entries => {
           if (!appStorage.setItem(deviceSessionsKey, JSON.stringify(entries), !appStorage.temporary)) {
@@ -20638,7 +20799,7 @@ exports.version = "19.3.0";
           appStorage.setItem('lm_settings', JSON.stringify(cleanSettings(settings)));
         }, [settings]);
         useEffect(() => { appStorage.setItem('lm_books', JSON.stringify(books)); }, [books]);
-        useEffect(() => { appStorage.setItem('lm_sessions', JSON.stringify(cloudOrLegacySessions)); }, [cloudOrLegacySessions]);
+        useEffect(() => { appStorage.setItem(history.key, JSON.stringify(history.entries)); }, [history]);
 
         const [keepScreenAwake, setKeepScreenAwake] = useState(() => inputPrefs().keepScreenAwake ?? true);
         const [wakeLockActive, setWakeLockActive] = useState(false);
@@ -20703,27 +20864,10 @@ exports.version = "19.3.0";
             }
 
             const { data: cloudSessions, error: sessErr } = await supabaseClient.from('sessions').select('*').eq('user_id', currentUser.id).order('id', { ascending: true });
-            if (!sessErr && cloudSessions) {
-              if (cloudSessions.length > 0) {
-                setSessions(cloudSessions.map(s => ({
-                  id: s.id, date: s.date, createdAt: s.created_at, bookTitle: s.book_title, pageRange: s.page_range, pagesRead: s.pages_read, score: s.score, maxScore: s.max_score, questions: s.questions || []
-                })));
-              } else {
-                const localSessions = JSON.parse(appStorage.getItem('lm_sessions') || '[]');
-                if (localSessions.length > 0) {
-                  const rows = localSessions.map(s => ({
-                    user_id: currentUser.id, book_title: s.bookTitle, date: s.date, page_range: s.pageRange || '', pages_read: s.pagesRead || 1, score: s.score || 0, max_score: s.maxScore ?? 4, questions: s.questions || []
-                  }));
-                  const { data: insertedSess } = await supabaseClient.from('sessions').insert(rows).select();
-                  if (insertedSess) {
-                    setSessions(insertedSess.map(s => ({
-                      id: s.id, date: s.date, createdAt: s.created_at, bookTitle: s.book_title, pageRange: s.page_range, pagesRead: s.pages_read, score: s.score, maxScore: s.max_score, questions: s.questions || []
-                    })));
-                  }
-                } else {
-                  setSessions([]);
-                }
-              }
+            if (!sessErr && cloudSessions && wordAccount.current === currentUser.id) {
+              setHistory({ key: `lm_sessions:account:${currentUser.id}`, entries: cloudSessions.map(s => ({
+                id: s.id, date: s.date, createdAt: s.created_at, bookTitle: s.book_title, pageRange: s.page_range, pagesRead: s.pages_read, score: s.score, maxScore: s.max_score, questions: s.questions || []
+              })) });
             }
           } catch (e) {
             console.error("Fout bij laden cloud data:", e);
@@ -21765,6 +21909,12 @@ exports.version = "19.3.0";
             if (!targetView || (targetView === 'record' && !activeBook) || (targetView === 'quiz' && !quizData) || (targetView === 'result' && !result)) return;
             if (targetView === 'record' && readingStep !== 'read' && target !== 'reading-pages') return;
             if (target === 'reading-pages' && readingStep !== 'pages') return;
+            const stickerIndex = targetView === 'garden' ? MILESTONES.findIndex(m => target === `sticker-${m.count}`) : -1;
+            if (stickerIndex >= 0) {
+              setStickerTurn(null);
+              setLastSticker(null);
+              setStickerPageChoice({ key: stickerKey, page: Math.floor(stickerIndex / STICKERS_PER_PAGE) });
+            }
             if (targetView !== view) { suppressFocus.current = true; setView(targetView); }
             setShowPin(false);
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -21806,7 +21956,7 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15.5'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.7'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -21869,20 +22019,32 @@ exports.version = "19.3.0";
         const gardenCare = () => {
           const inBloom = GARDEN_PLANTS.filter(plant => growth[plant.id] === BLOOM_LEVEL).length;
           const showAllBloomed = inBloom === GARDEN_PLANTS.length;
+          const pending = !!gardenOwner && (isSyncing || ['idle', 'loading', 'watering'].includes(gardenPhase));
+          const canWater = !gardenOwner || (!isSyncing && gardenPhase === 'ready');
+          const gardenNotice = gardenOwner && (isSyncing || gardenPhase === 'idle' || gardenPhase === 'loading' ? 'Je tuin wordt opgehaald…'
+            : gardenPhase === 'watering' ? 'Even water geven…'
+            : gardenPhase === 'offline' ? 'Je bent offline. Water geven kan weer als je online bent.'
+            : gardenPhase === 'setup' ? 'Tuinsync is nog niet ingesteld in Supabase.'
+            : gardenPhase === 'import_waiting' ? 'Je tuin staat nog op dit toestel. Sla eerst een leessessie online op om je tuin over te nemen.'
+            : gardenPhase === 'error' ? 'Je tuin kon niet worden gesynchroniseerd. Ververs de tuin om te zien wat bewaard is.' : '');
+          const waterLabel = showAllBloomed && (canWater || accountSnapshot) ? 'Alle planten bloeien'
+            : drops === null ? 'Saldo nog niet bekend'
+              : !canWater ? `Laatst bekend: ${plural(drops, 'druppel', 'druppels')}`
+                : `${plural(drops, 'druppel', 'druppels')} klaar`;
           return block('section', 'lm-card lm-section lm-garden-care', 'garden-care',
             ui('div', 'lm-care-head', null,
               h('div', null, ui('h2', 'lm-section-title', null, 'Geef je tuin water'),
-                ui('p', 'lm-body-copy', null, 'Per bewaarde leessessie krijg je één druppel. Je leessterren blijven staan.')),
-              ui('span', 'lm-water-count', null, !showAllBloomed && h(CareDrop), showAllBloomed ? 'Alle planten bloeien' : `${plural(drops, 'druppel', 'druppels')} klaar`)),
+                ui('p', 'lm-body-copy', null, gardenOwner ? 'Per online bewaarde leessessie krijg je één druppel voor je account. Je leessterren blijven staan.' : 'Per bewaarde leessessie krijg je één druppel. Je leessterren blijven staan.')),
+              ui('span', 'lm-water-count', null, !showAllBloomed && h(CareDrop), waterLabel)),
             ui('ul', 'lm-plots', { 'aria-label': 'Planten in je Leestuin' }, GARDEN_PLANTS.map(plant => {
               const stage = growth[plant.id];
               const bloomed = stage === BLOOM_LEVEL;
-              const action = bloomed ? 'Laat schitteren' : drops > 0 ? 'Geef water' : 'Wacht op een druppel';
+              const action = bloomed ? 'Laat schitteren' : !canWater ? 'Water geven niet beschikbaar' : drops > 0 ? 'Geef water' : 'Wacht op een druppel';
               const recent = careAction?.key === gardenKey && careAction.plant === plant.id ? careAction : null;
               return h('li', { key: plant.id }, ui('button', `lm-plot${bloomed ? ' is-bloomed' : ''}`, {
                 type: 'button', 'data-glean-id': `garden-plant-${plant.id}`,
                 'aria-label': `${plant.name}: ${GARDEN_STAGES[stage]}. ${action}.`,
-                disabled: Boolean(user && isSyncing && !bloomed), onClick: () => tendPlant(plant),
+                'aria-disabled': !bloomed && !canWater || undefined, onClick: () => tendPlant(plant),
               }, ui('div', 'lm-plant-scene', null, h(PlantArt, { plant, stage }),
                 recent && ui('span', `lm-plant-effect${recent.celebrate ? ' is-sparkle' : ''}`, { key: recent.serial, 'aria-hidden': true }, recent.celebrate ? '✦ · ✧' : h(CareDrop))),
                 ui('span', 'lm-plot-copy', null,
@@ -21890,38 +22052,61 @@ exports.version = "19.3.0";
                   ui('span', 'lm-growsteps', { 'aria-hidden': true }, [1, 2, 3].map(step => ui('i', step <= stage ? 'is-grown' : '', { key: step }))),
                   ui('span', 'lm-plot-action', null, action))));
             })),
-            ui('p', 'lm-body-copy lm-care-live', { role: 'status', 'aria-atomic': true }, gardenFeedback?.key === gardenKey ? gardenFeedback.text
+            ui('p', 'lm-body-copy lm-care-live', { role: 'status', 'aria-atomic': true }, gardenNotice || (gardenFeedback?.key === gardenKey ? gardenFeedback.text
               : showAllBloomed ? 'Tik op een bloem om haar te laten schitteren.'
-                : drops > 0 ? 'Tik op een plant om haar water te geven.' : 'Bewaar een leessessie voor je volgende druppel.'),
-            ui('small', 'lm-care-foot', null, appStorage.isTemporary(gardenKey) ? 'Je planten worden alleen in dit venster onthouden.' : 'Je planten worden in deze browser onthouden. Ze verwelken niet.'));
+                : drops > 0 ? 'Tik op een plant om haar water te geven.' : 'Bewaar een leessessie voor je volgende druppel.')),
+            gardenOwner && ui('div', 'lm-actions', null, btn('Tuin verversen', () => requestGarden(), 'plain', { disabled: pending || gardenPhase === 'offline', id: 'lm-garden-refresh' })),
+            ui('small', 'lm-care-foot', null, gardenOwner ? 'Je online tuin hoort bij je account. Offline zie je de laatst bewaarde stand als die op dit toestel beschikbaar is.'
+              : appStorage.isTemporary(gardenKey) ? 'Je planten worden alleen in dit venster onthouden.' : 'Je planten worden in deze browser onthouden. Ze verwelken niet.'));
         };
         const stickerBook = () => {
           const complete = placedStickers.length === MILESTONES.length;
           const syncing = !!user && isSyncing;
-          const ready = !syncing && MILESTONES.some(m => count >= m.count && !placedStickers.includes(m.count));
-          const next = MILESTONES.find(m => count < m.count && !placedStickers.includes(m.count));
-          const recent = lastSticker?.key === stickerKey ? lastSticker.milestone : null;
+          const entries = stickersOnPage(stickerPage);
+          const unplaced = entries.filter(m => !placedStickers.includes(m.count));
+          const ready = unplaced.some(m => count >= m.count);
+          const next = unplaced[0];
+          const recent = lastSticker?.key === stickerKey ? lastSticker : null;
           const tip = complete ? 'Je stickerboek is vol!'
             : syncing ? 'Even wachten op je leessterren…'
               : ready ? 'Tik op een vrijgespeelde sticker om hem op zijn plek te plakken.'
-                : `Nog ${plural(next.count - count, 'ster', 'sterren')} voor ‘${next.name}’.`;
-          return block('section', 'lm-card lm-section', 'garden-stickers',
+                : next ? `Nog ${plural(next.count - count, 'ster', 'sterren')} voor ‘${next.name}’.`
+                  : 'Deze bladzijde is vol. Blader naar de andere stickers.';
+          const onKeyDown = event => {
+            if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+            if (!direction) return;
+            if (turnStickerPage(stickerPage + direction, !!event.target?.closest?.('.lm-sticker'))) event.preventDefault();
+          };
+          const pageArrow = (direction, label, key) => {
+            const page = stickerPage + direction;
+            const disabled = page < 0 || page >= STICKER_PAGES;
+            return btn(h('span', { 'aria-hidden': true }, direction < 0 ? '←' : '→'), () => turnStickerPage(page), 'plain', {
+              id: direction < 0 ? 'lm-sticker-prev' : 'lm-sticker-next', 'aria-label': label,
+              'aria-controls': 'lm-sticker-page', 'aria-keyshortcuts': key, 'aria-disabled': disabled,
+            });
+          };
+          return ui('section', 'lm-card lm-section', { 'data-glean-id': 'garden-stickers', 'aria-labelledby': 'lm-sticker-title', onKeyDown },
             ui('div', 'lm-sticker-intro', null,
-              h('div', null, ui('h2', 'lm-section-title', null, 'Stickerboek'), ui('p', 'lm-body-copy', null, tip)),
+              h('div', null, ui('h2', 'lm-section-title', { id: 'lm-sticker-title' }, 'Stickerboek'), ui('p', 'lm-body-copy', null, tip)),
               ui('span', 'lm-sticker-progress', null, `${placedStickers.length} van ${MILESTONES.length} geplakt`)),
-            ui('div', 'lm-stickers', null, MILESTONES.map(m => {
+            ui('div', 'lm-sticker-nav', { role: 'group', 'aria-label': 'Bladeren in het stickerboek' },
+              pageArrow(-1, 'Vorige bladzijde', 'ArrowLeft'),
+              ui('span', 'lm-sticker-page-number', { id: 'lm-sticker-page-number', tabIndex: -1, role: 'status', 'aria-atomic': true }, `Bladzijde ${stickerPage + 1} van ${STICKER_PAGES}`),
+              pageArrow(1, 'Volgende bladzijde', 'ArrowRight')),
+            ui('div', 'lm-stickers', { id: 'lm-sticker-page' }, entries.map(m => {
               const placed = placedStickers.includes(m.count);
               const unlocked = !syncing && count >= m.count;
               const state = placed ? 'placed' : unlocked ? 'ready' : 'locked';
               const canPlace = state === 'ready';
               const interactive = canPlace || placed;
-              return ui(interactive ? 'button' : 'div', `lm-sticker is-${state}${recent?.count === m.count ? ' just-placed' : ''}`, {
-                key: m.count, 'data-glean-id': `sticker-${m.count}`,
+              return ui(interactive ? 'button' : 'div', `lm-sticker is-${state}${recent?.animate && recent.milestone.count === m.count ? ' just-placed' : ''}`, {
+                key: m.count, id: `lm-sticker-${m.count}`, 'data-glean-id': `sticker-${m.count}`,
                 ...(interactive ? { type: 'button', 'aria-disabled': placed || undefined, tabIndex: placed ? -1 : undefined, onClick: canPlace ? () => placeSticker(m) : undefined } : {}),
               }, h('i', { 'aria-hidden': true }, interactive ? m.shape : null), h('strong', null, m.name),
               h('small', null, placed ? 'Geplakt ✓' : canPlace ? 'Plak sticker' : `Bij ${plural(m.count, 'ster', 'sterren')}`));
             })),
-            ui('p', 'lm-body-copy lm-small lm-sticker-feedback', { role: 'status', 'aria-atomic': true }, recent ? `‘${recent.name}’ zit in je stickerboek!${complete ? ' Je boek is vol!' : ''}` : ''),
+            ui('p', 'lm-body-copy lm-small lm-sticker-feedback', { role: 'status', 'aria-atomic': true }, recent ? `‘${recent.milestone.name}’ zit in je stickerboek!${complete ? ' Je boek is vol!' : ''}` : ''),
             appStorage.isTemporary(stickerKey) && ui('small', 'lm-care-foot', null, 'Je stickers worden alleen in dit venster onthouden.'));
         };
         const garden = () => h(React.Fragment, null,
@@ -22219,7 +22404,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && q && quizAnswer && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.5')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.7')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
