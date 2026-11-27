@@ -59,6 +59,13 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 .lm-formtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}.lm-formtabs button{padding:8px 4px;font-size:.88rem}.lm-formtabs [aria-pressed="true"]{background:var(--artifact-night);color:var(--artifact-light-ink)}.lm-list{display:grid;gap:8px;margin-top:13px}.lm-listitem{padding:9px 10px;border-radius:12px;border:1px solid var(--artifact-line);display:flex;gap:8px;align-items:center;min-width:0;justify-content:space-between}.lm-listitem p{overflow-wrap:anywhere}.lm-listitem .lm-btn{flex:none}.lm-listitem .lm-cover{width:43px;flex:none}.lm-break{overflow-wrap:anywhere}.lm-cols{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start}.lm-cols .lm-card{margin:0}.lm-details{border:1px solid var(--artifact-line);border-radius:14px;padding:9px 12px}.lm-details summary{cursor:pointer;font-weight:800;padding:6px 0;overflow-wrap:anywhere}.lm-details li{margin-bottom:7px}.lm-details ol{padding-left:22px}.lm-clip{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.lm-scan video{width:100%!important;height:auto!important;display:block;border-radius:12px}.lm-scan{overflow:hidden;background:var(--artifact-night);color:var(--artifact-light-ink);border-radius:12px}.lm-scan img{margin:auto}.hidden{display:none!important}.lm-error-boot{max-width:520px;margin:16vh auto 0;padding:22px}
 @media (max-width:700px){.lm-nav{order:3;flex:0 0 100%;justify-content:space-between}.lm-nav button{flex:1}.lm-hero{grid-template-columns:minmax(0,1fr) minmax(0,.67fr)}.lm-hero-copy{padding:22px 9px 22px 20px}.lm-hero h1{font-size:clamp(2rem,7.8vw,3.5rem)}.lm-signgrid{grid-template-columns:minmax(0,1fr);max-width:440px}.lm-signcard{margin:-7px 0 0}.lm-signfront{display:grid;grid-template-columns:1fr .62fr}.lm-signfront .lm-hero-copy{padding-bottom:22px}.lm-signfront .lm-illo{align-self:center}.lm-cols{grid-template-columns:1fr}}
 @media (max-width:405px){.lm-summary{gap:7px}.lm-shortcut{padding:9px;gap:6px}.lm-shortcut .lm-ico{width:32px;height:36px;font-size:1.15rem}.lm-shortcut strong{font-size:1rem}.lm-shortcut small{font-size:.75rem}.lm-shortcut .lm-arrow{display:none}.lm-hero h1{font-size:clamp(1.94rem,9vw,2.4rem)}.lm-hero-copy{padding-inline:13px 4px}.lm-hero .lm-btn{font-size:.9rem;padding-inline:8px}.lm-garden-copy{padding:15px}.lm-stickers{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.lm-garden-care{--artifact-water-wash:#e5f1fc;--artifact-water-ink:#234b6d;--artifact-water-drop:#4f8bc6}
+.lm-care-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 20px}.lm-care-head p{margin:4px 0 0}.lm-water-count{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:20px;background:var(--artifact-water-wash);color:var(--artifact-water-ink);font-weight:850;font-size:.88rem}.lm-drop-icon{width:15px;height:20px;flex:none}
+.lm-plots{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.lm-plots>li{min-width:0;display:flex}.lm-plot{position:relative;width:100%;padding:12px;text-align:left;display:grid;grid-template-rows:auto 1fr;gap:6px;border:1px solid var(--artifact-line);border-radius:16px;background:var(--artifact-paper);color:var(--artifact-ink);touch-action:manipulation;transition:border-color .15s,background .15s}.lm-plot:hover:not(:disabled),.lm-plot:focus-visible{border-color:var(--artifact-green)}.lm-plot:active:not(:disabled){background:var(--artifact-leaf)}.lm-plot:focus-visible{outline:2px solid var(--artifact-green);outline-offset:3px}.lm-plot.is-bloomed{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-color:var(--artifact-leaf)}
+.lm-plant-scene{position:relative;display:grid;place-items:center;min-width:0;isolation:isolate}.lm-plant-art{display:block;width:min(100%,108px);height:auto}.lm-plot-copy{display:grid;align-content:space-between;gap:4px;line-height:1.3;min-width:0}.lm-plot-copy strong{overflow-wrap:anywhere;font:850 1rem/1.2 var(--artifact-display)}.lm-plot-copy small{color:var(--artifact-muted);font-size:.8rem}.lm-plot-action{font-weight:800;font-size:.82rem;color:var(--artifact-green-strong);margin-top:3px}.lm-growsteps{display:flex;gap:4px;margin:2px 0}.lm-growsteps i{display:block;width:13px;height:5px;border-radius:8px;background:var(--artifact-line)}.lm-growsteps .is-grown{background:var(--artifact-green)}.lm-care-live{min-height:1.55em;margin:12px 0 0}.lm-care-foot{display:block;margin-top:8px;color:var(--artifact-muted)}
+.lm-plant-effect{pointer-events:none;position:absolute;inset:0;display:grid;place-items:center;font-size:1.25rem;font-weight:900;color:var(--artifact-water-drop);animation:lm-garden-water .42s ease-out both}.lm-plant-effect.is-sparkle{color:var(--artifact-lavender);animation-name:lm-garden-sparkle}@keyframes lm-garden-water{from{transform:translate(24%,-27%);opacity:.2}35%{opacity:1}to{transform:translate(4%,16%);opacity:0}}@keyframes lm-garden-sparkle{from{transform:scale(.7);opacity:.3}35%{opacity:1}to{transform:translateY(-28%) scale(1.25);opacity:0}}
+@media (max-width:560px){.lm-plots{grid-template-columns:minmax(0,1fr)}.lm-plot{grid-template-columns:minmax(54px,76px) minmax(0,1fr);grid-template-rows:auto;align-items:center;gap:11px;padding:8px 12px}.lm-plot-copy{gap:3px}.lm-water-count{padding:5px 10px}}
+@media print{ @page { size: auto !important; } .lm-garden-care{break-inside:avoid} .lm-garden-care .lm-plot{display:grid;print-color-adjust:exact} .lm-plot-action,.lm-care-live,.lm-plant-effect{display:none!important} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff;color:#211b30}main{max-width:none!important}.lm-header,.lm-footer,button{display:none!important}.lm-card,.lm-hero{box-shadow:none;break-inside:avoid}.lm-hero,.lm-garden-hero{background:#fff;color:#211b30;border:1px solid #ded5c7}.lm-hero p,.lm-garden-hero .lm-subtle{color:#51465c}.lm-hero h1 span,.lm-hero .lm-tag,.lm-garden-hero .lm-tag{color:#50396b}@page { size: auto !important; }}
 .lm-mission{display:flex;align-items:flex-start;gap:14px;padding:clamp(16px,4vw,27px);border:1px solid var(--artifact-line);border-radius:24px;background:var(--artifact-leaf);color:var(--artifact-green-strong)}.lm-mission-symbol{display:grid;place-items:center;flex:none;width:47px;height:47px;border-radius:16px;background:var(--artifact-card);color:var(--artifact-green);font-size:1.75rem}.lm-mission .lm-body-copy{color:var(--artifact-green-strong)}
@@ -20343,6 +20350,20 @@ exports.version = "19.3.0";
         { count: 7, shape: '✺', name: 'Sterrenboom' },
         { count: 15, shape: '☾', name: 'Maantuin' },
       ];
+      const GARDEN_PLANTS = [
+        { id: 'letterbloem', name: 'Letterbloem', accent: 'sunset' },
+        { id: 'verhalenklaver', name: 'Verhalenklaver', accent: 'green' },
+        { id: 'maanlelie', name: 'Maanlelie', accent: 'lavender' },
+      ];
+      const GARDEN_STAGES = ['Zaadje', 'Kiem', 'Knop', 'In bloei'];
+      const BLOOM_LEVEL = GARDEN_STAGES.length - 1;
+      function readGarden(key) {
+        let saved;
+        try { saved = JSON.parse(appStorage.getItem(key) || 'null'); }
+        catch (_) { saved = null; }
+        return Object.fromEntries(GARDEN_PLANTS.map(({ id }) => [id, Number.isInteger(saved?.[id]) ? Math.min(BLOOM_LEVEL, Math.max(0, saved[id])) : 0]));
+      }
+      const gardenDrops = (stars, stages) => Math.max(0, stars - GARDEN_PLANTS.reduce((used, { id }) => used + stages[id], 0));
       const MISSIONS = [
         ['Voorspel het verhaal', 'Kijk naar de kaft. Wat denk jij dat er gaat gebeuren?'],
         ['Vang een mooi woord', 'Zoek een woord dat grappig klinkt. Zeg het eens hardop.'],
@@ -20421,6 +20442,29 @@ exports.version = "19.3.0";
             h('path', { d: 'M193 139q27-29 70-32m-48 53q24-22 60-23', fill: 'none', stroke: swatch('peach'), strokeWidth: 2, strokeLinecap: 'round', opacity: .75 }), mark(217, 115, 11, 'honey'), mark(276, 111, 14, 'peach'), mark(258, 145, 8, 'honey')
           ));
       }
+      function CareDrop() {
+        return h('svg', { className: 'lm-drop-icon', 'aria-hidden': true, viewBox: '0 0 18 24', focusable: 'false' },
+          h('path', { d: 'M9 1C7 6 2 11 2 16a7 7 0 0 0 14 0C16 11 11 6 9 1Z', fill: 'currentColor' }),
+          h('path', { d: 'M5.5 16c0 2 1.2 3.2 2.5 3.5', fill: 'none', stroke: swatch('water-wash'), strokeWidth: 1.5, strokeLinecap: 'round' }));
+      }
+      function PlantArt({ plant, stage }) {
+        const accent = swatch(plant.accent);
+        const stem = swatch('green');
+        const flower = plant.id === 'letterbloem'
+          ? h(React.Fragment, null, [0, 60, 120, 180, 240, 300].map(angle => h('ellipse', { key: angle, cx: 52, cy: 19, rx: 5.5, ry: 9, transform: `rotate(${angle} 52 28)`, fill: accent })), h('circle', { cx: 52, cy: 28, r: 5.5, fill: swatch('honey-ink') }))
+          : plant.id === 'verhalenklaver'
+            ? h(React.Fragment, null, h('path', { d: 'M52 31C39 25 36 17 42 13q6-4 10 3 4-7 10-3c6 4 3 12-10 18ZM53 32c5-12 14-13 18-8q5 8-3 10-6 2-15-2ZM51 32c-5-12-14-13-18-8q-5 8 3 10 6 2 15-2Z', fill: accent }), h('circle', { cx: 52, cy: 30, r: 4, fill: swatch('honey') }))
+            : h(React.Fragment, null, h('path', { d: 'M52 10q4 13 16 11-2 14-16 16-14-2-16-16 12 2 16-11Z', fill: accent }), h('path', { d: 'M53 15q-6 7-2 13 3 5 10 1-3 6-9 5-10-2-10-9 0-7 11-10Z', fill: swatch('honey') }));
+        return h('svg', { className: 'lm-plant-art', viewBox: '0 0 104 82', 'aria-hidden': true, focusable: 'false' },
+          h('ellipse', { cx: 52, cy: 65, rx: 35, ry: 12, fill: swatch('honey') }),
+          h('path', { d: 'M24 64q10-6 22 0m18 4q8-4 16 0M37 70q9-4 17 0', fill: 'none', stroke: swatch('honey-ink'), strokeWidth: 1.25, strokeLinecap: 'round', opacity: .4 }),
+          stage === 0 ? h('ellipse', { cx: 52, cy: 58, rx: 6, ry: 4, transform: 'rotate(-23 52 58)', fill: swatch('honey-ink') })
+            : h(React.Fragment, null,
+                h('path', { d: stage === 1 ? 'M52 63q0-12-3-18' : 'M52 63q-1-20 0-31', fill: 'none', stroke: stem, strokeWidth: 3, strokeLinecap: 'round' }),
+                h('path', { d: stage === 1 ? 'M51 53q-13-1-14-11 11 0 14 11m0 1q2-9 11-8-1 9-11 8' : 'M51 53q-16 0-18-13 16 2 18 13m0 3q5-13 20-13-3 13-20 13', fill: stem }),
+                stage === 2 && h('path', { d: 'M52 37q-11-3-4-13l4-4 4 4q7 10-4 13Z', fill: accent, stroke: swatch('lavender'), strokeWidth: 1 }),
+                stage === 3 && flower));
+      }
       function ProgressCharts({ sessions }) {
         if (!sessions.length) return null;
         const quizzes = sessions.filter(s => s.maxScore > 0).slice(-10);
@@ -20497,6 +20541,51 @@ exports.version = "19.3.0";
         const localOnly = deviceEntries.filter(entry => !cloudTokens.has(fallbackToken(entry)));
         const sessionTime = entry => entry.savedAt || Date.parse(entry.createdAt || '') || Date.parse(sessionDay(entry.date)) || 0;
         const sessions = localOnly.length ? [...cloudOrLegacySessions, ...localOnly].sort((a, b) => sessionTime(a) - sessionTime(b)) : cloudOrLegacySessions;
+        const gardenKey = `lm_garden_care:${user ? `account:${user.id}` : 'guest'}`;
+        const [gardenState, setGardenState] = useState(() => ({ key: gardenKey, stages: readGarden(gardenKey) }));
+        const [gardenFeedback, setGardenFeedback] = useState(null);
+        const [careAction, setCareAction] = useState(null);
+        const gardenSerial = useRef(0);
+        useEffect(() => {
+          const reload = () => setGardenState({ key: gardenKey, stages: readGarden(gardenKey) });
+          const changed = event => { if (event.key === gardenKey || event.key === null) reload(); };
+          reload();
+          setGardenFeedback(null);
+          setCareAction(null);
+          window.addEventListener('storage', changed);
+          return () => window.removeEventListener('storage', changed);
+        }, [gardenKey]);
+        useEffect(() => {
+          if (!careAction) return;
+          const id = setTimeout(() => setCareAction(null), 435);
+          return () => clearTimeout(id);
+        }, [careAction]);
+        useEffect(() => {
+          if (view === 'garden') return;
+          setCareAction(null);
+          setGardenFeedback(null);
+        }, [view]);
+        const growth = gardenState.key === gardenKey ? gardenState.stages : readGarden(gardenKey);
+        const drops = gardenDrops(sessions.length, growth);
+        const tendPlant = plant => {
+          if (wordAccount.current !== (user?.id ?? null)) return;
+          const stages = readGarden(gardenKey);
+          const animate = celebrate => setCareAction({ key: gardenKey, plant: plant.id, celebrate, serial: ++gardenSerial.current });
+          const say = text => setGardenFeedback({ key: gardenKey, text });
+          if (stages[plant.id] === BLOOM_LEVEL) {
+            animate(true);
+            say(`${plant.name} schittert! Dat kost geen druppel.`);
+            return;
+          }
+          if (user && isSyncing) { say('Je leessterren worden nog opgehaald.'); return; }
+          if (gardenDrops(sessions.length, stages) < 1) { say('Je hebt nog geen vrije druppel. Bewaar een nieuwe leessessie.'); return; }
+          stages[plant.id] += 1;
+          appStorage.setItem(gardenKey, JSON.stringify(stages));
+          setGardenState({ key: gardenKey, stages });
+          const stage = stages[plant.id];
+          animate(stage === BLOOM_LEVEL);
+          say(stage === BLOOM_LEVEL ? `${plant.name} staat in bloei!` : stage === 2 ? `${plant.name} heeft een knop. Nog één druppel tot de bloei!` : `${plant.name} is ontkiemd!`);
+        };
         const writeDeviceHistory = entries => {
           if (!appStorage.setItem(deviceSessionsKey, JSON.stringify(entries), !appStorage.temporary)) {
             throw new Error('Lokale opslag niet beschikbaar');
@@ -21626,13 +21715,13 @@ exports.version = "19.3.0";
           handleScannedOrTypedIsbn(isbn);
         };
 
-        const routeIds = { 'start-hero': 'home', 'start-mission': 'home', 'my-shelf': 'shelf', 'add-book': 'add-book', 'garden-hero': 'garden', 'garden-week': 'garden', 'garden-stickers': 'garden', 'reading': 'record', 'reading-bookmark': 'record', 'reading-controls': 'record', 'reading-pages': 'record', 'reading-vocabulary': 'record', 'book-review': 'record', 'quiz': 'quiz', 'session-result': 'result', 'parent': 'parent', 'parent-settings': 'parent', 'parent-history': 'parent', 'quiz-chart': 'parent', 'pages-chart': 'parent' };
+        const routeIds = { 'start-hero': 'home', 'start-mission': 'home', 'my-shelf': 'shelf', 'add-book': 'add-book', 'garden-hero': 'garden', 'garden-care': 'garden', 'garden-week': 'garden', 'garden-stickers': 'garden', 'reading': 'record', 'reading-bookmark': 'record', 'reading-controls': 'record', 'reading-pages': 'record', 'reading-vocabulary': 'record', 'book-review': 'record', 'quiz': 'quiz', 'session-result': 'result', 'parent': 'parent', 'parent-settings': 'parent', 'parent-history': 'parent', 'quiz-chart': 'parent', 'pages-chart': 'parent' };
         useEffect(() => {
           if (!window.GleanBridge) return;
           window.gleanArtifact = { ...window.gleanArtifact, revealElement: async (target) => {
             if (mediaRecorderRef.current || busy || target.startsWith('parent') || target.endsWith('-chart')) return; // respecteer de ouder-PIN
             const isJournalTarget = target === 'reading-vocabulary' || target === 'book-review';
-            const targetView = isJournalTarget && view === 'result' ? 'result' : routeIds[target] || (target.startsWith('book-') ? 'shelf' : target.startsWith('sticker-') ? 'garden' : null);
+            const targetView = isJournalTarget && view === 'result' ? 'result' : routeIds[target] || (target.startsWith('book-') ? 'shelf' : (target.startsWith('sticker-') || GARDEN_PLANTS.some(plant => target === `garden-plant-${plant.id}`)) ? 'garden' : null);
             if (!targetView || (targetView === 'record' && !activeBook) || (targetView === 'quiz' && !quizData) || (targetView === 'result' && !result)) return;
             if (targetView === 'record' && readingStep !== 'read' && target !== 'reading-pages') return;
             if (target === 'reading-pages' && readingStep !== 'pages') return;
@@ -21738,13 +21827,43 @@ exports.version = "19.3.0";
           books.length ? ui('div', 'lm-shelf', null, books.map(renderBook)) : !isSyncing && ui('div', 'lm-empty', null,
             ui('span', 'lm-empty-icon', { 'aria-hidden': true }, '▤'), h('h2', null, 'Hier is plek voor je eerste boek'), h('p', null, 'Zoek een titel, scan de achterkant of vul zelf de naam in.')));
 
+        const gardenCare = () => {
+          const inBloom = GARDEN_PLANTS.filter(plant => growth[plant.id] === BLOOM_LEVEL).length;
+          const showAllBloomed = inBloom === GARDEN_PLANTS.length;
+          return block('section', 'lm-card lm-section lm-garden-care', 'garden-care',
+            ui('div', 'lm-care-head', null,
+              h('div', null, ui('h2', 'lm-section-title', null, 'Geef je tuin water'),
+                ui('p', 'lm-body-copy', null, 'Per bewaarde leessessie krijg je één druppel. Je leessterren blijven staan.')),
+              ui('span', 'lm-water-count', null, !showAllBloomed && h(CareDrop), showAllBloomed ? 'Alle planten bloeien' : `${plural(drops, 'druppel', 'druppels')} klaar`)),
+            ui('ul', 'lm-plots', { 'aria-label': 'Planten in je Leestuin' }, GARDEN_PLANTS.map(plant => {
+              const stage = growth[plant.id];
+              const bloomed = stage === BLOOM_LEVEL;
+              const action = bloomed ? 'Laat schitteren' : drops > 0 ? 'Geef water' : 'Wacht op een druppel';
+              const recent = careAction?.key === gardenKey && careAction.plant === plant.id ? careAction : null;
+              return h('li', { key: plant.id }, ui('button', `lm-plot${bloomed ? ' is-bloomed' : ''}`, {
+                type: 'button', 'data-glean-id': `garden-plant-${plant.id}`,
+                'aria-label': `${plant.name}: ${GARDEN_STAGES[stage]}. ${action}.`,
+                disabled: Boolean(user && isSyncing && !bloomed), onClick: () => tendPlant(plant),
+              }, ui('div', 'lm-plant-scene', null, h(PlantArt, { plant, stage }),
+                recent && ui('span', `lm-plant-effect${recent.celebrate ? ' is-sparkle' : ''}`, { key: recent.serial, 'aria-hidden': true }, recent.celebrate ? '✦ · ✧' : h(CareDrop))),
+                ui('span', 'lm-plot-copy', null,
+                  h('strong', null, plant.name), h('small', null, GARDEN_STAGES[stage]),
+                  ui('span', 'lm-growsteps', { 'aria-hidden': true }, [1, 2, 3].map(step => ui('i', step <= stage ? 'is-grown' : '', { key: step }))),
+                  ui('span', 'lm-plot-action', null, action))));
+            })),
+            ui('p', 'lm-body-copy lm-care-live', { role: 'status', 'aria-atomic': true }, gardenFeedback?.key === gardenKey ? gardenFeedback.text
+              : showAllBloomed ? 'Tik op een bloem om haar te laten schitteren.'
+                : drops > 0 ? 'Tik op een plant om haar water te geven.' : 'Bewaar een leessessie voor je volgende druppel.'),
+            ui('small', 'lm-care-foot', null, appStorage.isTemporary(gardenKey) ? 'Je planten worden alleen in dit venster onthouden.' : 'Je planten worden in deze browser onthouden. Ze verwelken niet.'));
+        };
         const garden = () => h(React.Fragment, null,
           block('section', 'lm-card lm-garden-hero', 'garden-hero',
             ui('div', 'lm-garden-copy', null, ui('p', 'lm-tag', null, '✦ Eén ster per leessessie'), ui('h1', 'lm-display', null, 'Mijn Leestuin'),
               ui('div', 'lm-count', null, h('span', { 'aria-hidden': true }, '✦'), h('span', null, starLabel)),
-              ui('p', 'lm-body-copy lm-subtle', null, count ? 'Na elke bewaarde leessessie met leesquiz groeit je tuin.' : 'Bewaar je eerste leessessie en zie je eerste ster oplichten.')),
+              ui('p', 'lm-body-copy lm-subtle', null, count ? 'Gebruik je druppels om je tuin te laten groeien.' : 'Bewaar je eerste leessessie voor je eerste ster en druppel.')),
             h(StoryArt, { garden: true, count })),
           status,
+          gardenCare(),
           block('section', 'lm-card lm-section', 'garden-week',
             ui('h2', 'lm-section-title', null, 'Leesmomenten deze week'),
             ui('p', 'lm-body-copy', null, 'Hier zie je op welke dagen je hebt gelezen.'),
@@ -22036,7 +22155,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && q && quizAnswer && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.2')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.3')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
