@@ -50,7 +50,19 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 .lm-cover{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;object-position:center;background:var(--artifact-lilac);color:var(--artifact-night);border-radius:12px}.lm-book strong{font:850 1rem/1.22 var(--artifact-display)}.lm-book span{font-size:.84rem;color:var(--artifact-muted)}.lm-empty{text-align:center;padding:30px 16px;border:1px dashed var(--artifact-line);border-radius:20px;background:var(--artifact-card);color:var(--artifact-ink)}.lm-empty p{margin:7px 0 12px}.lm-empty-icon{display:inline-grid;place-items:center;width:58px;height:58px;font-size:1.75rem;background:var(--artifact-honey);color:var(--artifact-ink);border-radius:17px;margin-bottom:10px}
 .lm-garden-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;overflow:hidden;padding:0;border-color:var(--artifact-night);background:var(--artifact-night);color:var(--artifact-light-ink)}.lm-garden-hero .lm-subtle{color:var(--artifact-night-soft)}.lm-garden-hero .lm-tag{color:var(--artifact-honey)}.lm-garden-copy{padding:clamp(22px,5vw,44px)}.lm-garden-hero .lm-illo{max-height:265px}.lm-count{margin-top:17px;display:flex;align-items:center;gap:10px;font-weight:850}.lm-count span:first-child{color:var(--artifact-honey);font-size:2rem;line-height:1}
 .lm-daystrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.lm-day{min-width:0;padding:8px 2px;text-align:center;border-radius:12px;background:var(--artifact-paper);color:var(--artifact-muted);font-weight:800;font-size:.75rem}.lm-day b{display:block;font-size:1rem}.lm-day.is-done{background:var(--artifact-leaf);color:var(--artifact-green-strong)}
-.lm-stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.lm-sticker{padding:12px 8px;text-align:center;border-radius:16px;background:var(--artifact-paper);color:var(--artifact-muted);border:1px dashed var(--artifact-line);overflow-wrap:anywhere}.lm-sticker.is-earned{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-style:solid}.lm-sticker i{display:block;font-size:1.55rem;font-style:normal}.lm-sticker strong{display:block;font-size:.9rem}.lm-sticker small{font-size:.76rem}
+.lm-sticker-intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px}.lm-sticker-intro p{margin:4px 0 0}.lm-sticker-progress{padding:5px 11px;border-radius:20px;background:var(--artifact-lilac);color:var(--artifact-night);font-weight:850;font-size:.875rem}
+.lm-stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.lm-sticker{min-width:0;width:100%;display:grid;justify-items:center;align-content:start;gap:3px;padding:12px 8px;text-align:center;border-radius:16px;background:var(--artifact-paper);color:var(--artifact-muted);border:1px dashed var(--artifact-lavender);overflow-wrap:anywhere;line-height:1.28}.lm-sticker.is-ready{background:var(--artifact-honey);color:var(--artifact-honey-ink);border-style:solid;border-color:var(--artifact-honey-ink);touch-action:manipulation}.lm-sticker.is-ready:hover,.lm-sticker.is-ready:focus-visible{background:var(--artifact-peach);color:var(--artifact-honey-ink)}.lm-sticker.is-placed{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-style:solid;border-color:var(--artifact-green);cursor:default}
+.lm-sticker i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:4px;border:1px dashed currentColor;border-radius:15px;font-size:1.6rem;line-height:1;font-style:normal}.lm-sticker.is-ready i{background:var(--artifact-card);color:var(--artifact-honey-ink);border-style:solid;transform:rotate(-8deg)}.lm-sticker.is-placed i{background:var(--artifact-green-strong);color:var(--artifact-light-ink);border-color:transparent}
+/* Only a newly placed sticker gets motion; the placed state and message work without it. */
+@media (prefers-reduced-motion:no-preference){
+  .lm-sticker.just-placed i{position:relative;animation:lm-stick .36s ease-out both}
+  .lm-sticker.just-placed i::before,.lm-sticker.just-placed i::after{position:absolute;content:"✦";pointer-events:none;opacity:0;line-height:1;animation:lm-sticker-spark .44s ease-out both}
+  .lm-sticker.just-placed i::before{top:3px;left:-2px;color:var(--artifact-lavender);font-size:.87rem;--spark-x:-14px;--spark-y:-12px}
+  .lm-sticker.just-placed i::after{top:8px;right:-2px;color:var(--artifact-honey-ink);font-size:1rem;--spark-x:15px;--spark-y:-10px}
+  @keyframes lm-stick{0%{transform:translateY(-9px) rotate(-8deg) scale(1.12)}40%{transform:scale(.93,1.03)}68%{transform:translateY(-2px) scale(1.05)}100%{transform:none}}
+  @keyframes lm-sticker-spark{0%,24%{opacity:0;transform:scale(.35)}49%{opacity:1}100%{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.8)}}
+}
+.lm-sticker strong{font-size:.9rem}.lm-sticker small{font-size:.8rem}.lm-sticker:not(.is-locked) small{font-weight:850}.lm-sticker-feedback{margin:9px 0 0}@media print{.lm-stickers button.lm-sticker{display:grid!important}}
 .lm-flow{display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 16px;gap:7px}.lm-flow li{padding:5px 9px;border-radius:9px;background:var(--artifact-card);color:var(--artifact-muted);border:1px solid var(--artifact-line);font-weight:750;font-size:.82rem}.lm-flow [aria-current="step"]{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-color:var(--artifact-leaf)}
 .lm-bookline{display:flex;align-items:center;gap:13px;margin:0 0 15px;min-width:0}.lm-bookline .lm-cover{width:57px;flex:none}.lm-bookline p,.lm-bookline h1{overflow-wrap:anywhere}
 .lm-hint{margin:16px 0;padding:13px 15px;border-radius:14px;background:var(--artifact-leaf);color:var(--artifact-green-strong)}.lm-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:15px}.lm-stack{display:grid;gap:12px}.lm-input{width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--artifact-line);border-radius:12px;background:var(--artifact-card);color:var(--artifact-ink)}.lm-label{font-weight:800;display:grid;gap:4px}.lm-pages{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}.lm-rowform{display:flex;gap:8px}.lm-rowform .lm-input{flex:1}.lm-meter{width:100%;height:13px;border:0;overflow:hidden;border-radius:50px;background:var(--artifact-lilac);color:var(--artifact-green);accent-color:var(--artifact-green);display:block}.lm-meter::-webkit-progress-bar{background:var(--artifact-lilac);border-radius:50px}.lm-meter::-webkit-progress-value{background:var(--artifact-green);border-radius:50px}.lm-meter::-moz-progress-bar{background:var(--artifact-green);border-radius:50px}.lm-timer{margin:10px 0;font:950 clamp(2.5rem,10vw,4.2rem)/1 var(--artifact-display);font-variant-numeric:tabular-nums;letter-spacing:-.055em;color:var(--artifact-green-strong)}
@@ -20350,6 +20362,12 @@ exports.version = "19.3.0";
         { count: 7, shape: '✺', name: 'Sterrenboom' },
         { count: 15, shape: '☾', name: 'Maantuin' },
       ];
+      function readStickers(key) {
+        let saved;
+        try { saved = JSON.parse(appStorage.getItem(key) || '[]'); }
+        catch (_) { return []; }
+        return Array.isArray(saved) ? MILESTONES.filter(m => saved.includes(m.count)).map(m => m.count) : [];
+      }
       const GARDEN_PLANTS = [
         { id: 'letterbloem', name: 'Letterbloem', accent: 'sunset' },
         { id: 'verhalenklaver', name: 'Verhalenklaver', accent: 'green' },
@@ -20543,6 +20561,17 @@ exports.version = "19.3.0";
         const sessions = localOnly.length ? [...cloudOrLegacySessions, ...localOnly].sort((a, b) => sessionTime(a) - sessionTime(b)) : cloudOrLegacySessions;
         const gardenKey = `lm_garden_care:${user ? `account:${user.id}` : 'guest'}`;
         const [gardenState, setGardenState] = useState(() => ({ key: gardenKey, stages: readGarden(gardenKey) }));
+        const stickerKey = `lm_sticker_book:${user ? `account:${user.id}` : 'guest'}`;
+        const [stickerState, setStickerState] = useState(() => ({ key: stickerKey, placed: readStickers(stickerKey) }));
+        const [lastSticker, setLastSticker] = useState(null);
+        useEffect(() => {
+          const reload = () => setStickerState({ key: stickerKey, placed: readStickers(stickerKey) });
+          const changed = event => { if (event.key === stickerKey || event.key === null) reload(); };
+          reload();
+          setLastSticker(null);
+          window.addEventListener('storage', changed);
+          return () => window.removeEventListener('storage', changed);
+        }, [stickerKey]);
         const [gardenFeedback, setGardenFeedback] = useState(null);
         const [careAction, setCareAction] = useState(null);
         const gardenSerial = useRef(0);
@@ -20564,6 +20593,7 @@ exports.version = "19.3.0";
           if (view === 'garden') return;
           setCareAction(null);
           setGardenFeedback(null);
+          setLastSticker(null);
         }, [view]);
         const growth = gardenState.key === gardenKey ? gardenState.stages : readGarden(gardenKey);
         const drops = gardenDrops(sessions.length, growth);
@@ -20585,6 +20615,16 @@ exports.version = "19.3.0";
           const stage = stages[plant.id];
           animate(stage === BLOOM_LEVEL);
           say(stage === BLOOM_LEVEL ? `${plant.name} staat in bloei!` : stage === 2 ? `${plant.name} heeft een knop. Nog één druppel tot de bloei!` : `${plant.name} is ontkiemd!`);
+        };
+        const placedStickers = stickerState.key === stickerKey ? stickerState.placed : readStickers(stickerKey);
+        const placeSticker = milestone => {
+          if (wordAccount.current !== (user?.id ?? null) || (user && isSyncing) || sessions.length < milestone.count) return;
+          const placed = readStickers(stickerKey);
+          if (placed.includes(milestone.count)) return;
+          const next = [...placed, milestone.count];
+          appStorage.setItem(stickerKey, JSON.stringify(next));
+          setStickerState({ key: stickerKey, placed: next });
+          setLastSticker({ key: stickerKey, milestone });
         };
         const writeDeviceHistory = entries => {
           if (!appStorage.setItem(deviceSessionsKey, JSON.stringify(entries), !appStorage.temporary)) {
@@ -21766,11 +21806,10 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15.2'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.5'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
-        const nextMilestone = MILESTONES.find(m => m.count > count);
         const week = weekStats(sessions);
         const now = new Date();
         const mission = MISSIONS[(now.getDay() + 6) % 7];
@@ -21856,6 +21895,35 @@ exports.version = "19.3.0";
                 : drops > 0 ? 'Tik op een plant om haar water te geven.' : 'Bewaar een leessessie voor je volgende druppel.'),
             ui('small', 'lm-care-foot', null, appStorage.isTemporary(gardenKey) ? 'Je planten worden alleen in dit venster onthouden.' : 'Je planten worden in deze browser onthouden. Ze verwelken niet.'));
         };
+        const stickerBook = () => {
+          const complete = placedStickers.length === MILESTONES.length;
+          const syncing = !!user && isSyncing;
+          const ready = !syncing && MILESTONES.some(m => count >= m.count && !placedStickers.includes(m.count));
+          const next = MILESTONES.find(m => count < m.count && !placedStickers.includes(m.count));
+          const recent = lastSticker?.key === stickerKey ? lastSticker.milestone : null;
+          const tip = complete ? 'Je stickerboek is vol!'
+            : syncing ? 'Even wachten op je leessterren…'
+              : ready ? 'Tik op een vrijgespeelde sticker om hem op zijn plek te plakken.'
+                : `Nog ${plural(next.count - count, 'ster', 'sterren')} voor ‘${next.name}’.`;
+          return block('section', 'lm-card lm-section', 'garden-stickers',
+            ui('div', 'lm-sticker-intro', null,
+              h('div', null, ui('h2', 'lm-section-title', null, 'Stickerboek'), ui('p', 'lm-body-copy', null, tip)),
+              ui('span', 'lm-sticker-progress', null, `${placedStickers.length} van ${MILESTONES.length} geplakt`)),
+            ui('div', 'lm-stickers', null, MILESTONES.map(m => {
+              const placed = placedStickers.includes(m.count);
+              const unlocked = !syncing && count >= m.count;
+              const state = placed ? 'placed' : unlocked ? 'ready' : 'locked';
+              const canPlace = state === 'ready';
+              const interactive = canPlace || placed;
+              return ui(interactive ? 'button' : 'div', `lm-sticker is-${state}${recent?.count === m.count ? ' just-placed' : ''}`, {
+                key: m.count, 'data-glean-id': `sticker-${m.count}`,
+                ...(interactive ? { type: 'button', 'aria-disabled': placed || undefined, tabIndex: placed ? -1 : undefined, onClick: canPlace ? () => placeSticker(m) : undefined } : {}),
+              }, h('i', { 'aria-hidden': true }, interactive ? m.shape : null), h('strong', null, m.name),
+              h('small', null, placed ? 'Geplakt ✓' : canPlace ? 'Plak sticker' : `Bij ${plural(m.count, 'ster', 'sterren')}`));
+            })),
+            ui('p', 'lm-body-copy lm-small lm-sticker-feedback', { role: 'status', 'aria-atomic': true }, recent ? `‘${recent.name}’ zit in je stickerboek!${complete ? ' Je boek is vol!' : ''}` : ''),
+            appStorage.isTemporary(stickerKey) && ui('small', 'lm-care-foot', null, 'Je stickers worden alleen in dit venster onthouden.'));
+        };
         const garden = () => h(React.Fragment, null,
           block('section', 'lm-card lm-garden-hero', 'garden-hero',
             ui('div', 'lm-garden-copy', null, ui('p', 'lm-tag', null, '✦ Eén ster per leessessie'), ui('h1', 'lm-display', null, 'Mijn Leestuin'),
@@ -21863,17 +21931,13 @@ exports.version = "19.3.0";
               ui('p', 'lm-body-copy lm-subtle', null, count ? 'Gebruik je druppels om je tuin te laten groeien.' : 'Bewaar je eerste leessessie voor je eerste ster en druppel.')),
             h(StoryArt, { garden: true, count })),
           status,
-          gardenCare(),
           block('section', 'lm-card lm-section', 'garden-week',
             ui('h2', 'lm-section-title', null, 'Leesmomenten deze week'),
             ui('p', 'lm-body-copy', null, 'Hier zie je op welke dagen je hebt gelezen.'),
             ui('div', 'lm-daystrip', null, week.map((d, i) => ui('div', `lm-day${d.read ? ' is-done' : ''}${d.today ? ' is-today' : ''}`, { key: d.key, 'aria-current': d.today ? 'date' : undefined },
               h('span', { 'aria-hidden': true }, d.label), h('b', { 'aria-hidden': true }, d.read ? '✓' : '·'), ui('span', 'lm-clip', null, `${DAY_NAMES[i]}: ${d.read ? 'gelezen' : 'geen sessie'}${d.today ? ', vandaag' : ''}`))))),
-          block('section', 'lm-card lm-section', 'garden-stickers',
-            ui('h2', 'lm-section-title', null, 'Stickerboek'),
-            ui('p', 'lm-body-copy', null, nextMilestone ? `Nog ${plural(nextMilestone.count - count, 'ster', 'sterren')} voor ‘${nextMilestone.name}’.` : 'Je hebt alle vier de stickers verzameld. Je sterren blijven meetellen!'),
-            ui('div', 'lm-stickers', null, MILESTONES.map(m => ui('div', `lm-sticker${count >= m.count ? ' is-earned' : ''}`, { key: m.count, 'data-glean-id': `sticker-${m.count}` },
-              h('i', { 'aria-hidden': true }, m.shape), h('strong', null, m.name), h('small', null, count >= m.count ? 'Verzameld ✓' : `Bij ${plural(m.count, 'ster', 'sterren')}`))))),
+          gardenCare(),
+          stickerBook(),
           ui('div', 'lm-actions', null, btn('Ik ga lezen →', books.length ? backShelf : addScreen, 'primary', { disabled: !!user && isSyncing })));
 
         const addBookPage = () => block('section', 'lm-narrow', 'add-book',
@@ -22084,7 +22148,7 @@ exports.version = "19.3.0";
               result.maxScore > 0 ? ui('p', 'lm-body-copy', null, `Quiz: ${result.score} van de ${result.maxScore} goed. Lekker geoefend!`) :
                 ui('p', 'lm-body-copy', null, 'Zonder quiz bewaard. Je leesster telt gewoon mee.'),
               result.deviceOnly && note(result.temporary ? 'Tijdelijk bewaard: alleen zolang dit venster open blijft.' : 'Alleen op dit apparaat bewaard, niet gesynchroniseerd.'),
-              prize && ui('p', 'lm-hint', null, `Nieuwe sticker: ${prize.name}!`),
+              prize && ui('p', 'lm-hint', null, `Nieuwe sticker: ${prize.name}! Plak hem in je stickerboek in de Leestuin.`),
               ui('div', 'lm-actions', null, btn('Bekijk mijn Leestuin →', () => navigate('garden')), btn('Naar mijn boekenplank', backShelf, 'plain'))),
             activeBook && wordChest(), activeBook && bookReview());
         };
@@ -22155,7 +22219,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && q && quizAnswer && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.3')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.5')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
