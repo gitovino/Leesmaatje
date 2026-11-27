@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="leesmaatje-build" content="leesavontuur-4">
+  <meta name="leesmaatje-build" content="leesavontuur-15">
   <meta name="theme-color" content="#32234f">
   <meta name="glean-artifact-type" content="web_design">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -65,9 +65,12 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 .lm-nav button:disabled,.lm-brand:disabled,.lm-parent:disabled,.lm-book:disabled,.lm-shortcut:disabled{opacity:.55}.lm-shortcut>span:nth-child(2){min-width:0}.lm-book .lm-cover{aspect-ratio:4/5}.lm-day.is-today{outline:2px solid var(--artifact-lavender);outline-offset:-2px}.lm-check{display:flex;gap:8px;align-items:center;font-weight:750}.lm-check input{width:24px;height:24px;flex:none;accent-color:var(--artifact-green)}.lm-answer-mark{margin-left:auto}.lm-audio audio{max-width:100%}.lm-listcopy{flex:1;min-width:0}.lm-pin{margin-block:0 18px}.lm-pin .lm-stack{margin-top:12px}.lm-skip{position:fixed;left:8px;top:8px;z-index:4;padding:8px 12px;border-radius:12px;background:var(--artifact-honey);color:var(--artifact-honey-ink);transform:translateY(-160%)}.lm-skip:focus{transform:none}
 .lm-chart{padding:10px 12px;border:1px solid var(--artifact-line);border-radius:13px}.lm-chart h3{margin-bottom:4px}.lm-bars{list-style:none;padding:0;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:3px;margin:9px 0 0}.lm-bars li{min-width:0;display:grid;grid-template-rows:auto 56px auto;text-align:center;justify-items:center;overflow:hidden;font-variant-numeric:tabular-nums;font-size:.73rem}.lm-barval{font-weight:850;font-size:clamp(.65rem,2vw,.82rem)}.lm-bartrack{display:flex;align-items:end;justify-content:center;width:100%;height:100%;border-bottom:1px solid var(--artifact-line)}.lm-barfill{width:65%;max-width:25px;height:var(--bar-height);border-radius:4px 4px 0 0;background:var(--artifact-green);color:var(--artifact-light-ink)}.lm-bars .lm-small{font-size:.64rem;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
 @media (max-width:350px){.lm-nav button{padding-inline:6px}.lm-hero{grid-template-columns:1fr}.lm-hero .lm-illo{height:125px;justify-self:end;width:auto}.lm-hero-copy{padding:18px 15px 0}.lm-signfront .lm-hero-copy{padding:18px 15px 0}.lm-garden-hero{grid-template-columns:1fr}.lm-garden-hero .lm-illo{height:130px}}
+.lm-order{display:grid;gap:8px;list-style:none;padding:0;margin:16px 0}.lm-order li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--artifact-line);border-radius:14px;background:var(--artifact-card);color:var(--artifact-ink)}.lm-order-number{display:grid;place-items:center;min-height:30px;border-radius:50%;background:var(--artifact-lilac);color:var(--artifact-night);font-weight:800}.lm-order-controls{display:flex;gap:4px}.lm-order-controls .lm-btn{min-width:44px;min-height:44px;padding:0;font-size:1.15rem}.lm-order-controls .lm-btn[aria-disabled=true]{opacity:.48;cursor:default}.lm-quiz-context{padding:12px;border-radius:14px;background:var(--artifact-lilac);color:var(--artifact-night)}.lm-options .lm-answer.is-picked:not(.is-correct){border:2px solid var(--artifact-lavender)}.lm-options .lm-answer[aria-pressed=true]:not(.is-correct){background:var(--artifact-lilac);color:var(--artifact-night)}.lm-order-solution li{grid-template-columns:30px minmax(0,1fr)}
+@media (max-width:440px){.lm-order li{grid-template-columns:30px minmax(0,1fr)}.lm-order-controls{grid-column:2;justify-self:end}}
 @media print{body{padding:.35in;print-color-adjust:exact;-webkit-print-color-adjust:exact}.lm-skip,.lm-stack input,.lm-formtabs,audio{display:none!important}.lm-main{padding:0!important}.lm-chart,.lm-details{break-inside:avoid}@page { size: auto !important; }}
 .lm-boot[hidden]{display:none!important}.lm-boot .lm-signgrid{align-items:center}.lm-boot .lm-hero-copy{padding-bottom:0}.lm-boot .lm-hero h1{font-size:clamp(2rem,7vw,4.35rem)}.lm-boot .lm-illo{height:auto;max-height:225px;width:100%}.lm-boot .lm-signfront{display:block}.lm-boot .lm-signcard{margin-left:0}.lm-boot .lm-stack{padding-left:1.2em;gap:.45em}
 .lm-bookmark{margin-top:16px}.lm-bookmark .lm-input{max-width:15rem}.lm-bookmark .lm-actions{margin-top:0}.lm-book .lm-bookmark-tag{color:var(--artifact-green-strong);font-weight:750}
+.lm-journal .lm-input{font:inherit}.lm-journal textarea{resize:vertical;min-height:84px}.lm-journal-words{list-style:none;padding:0;margin:0;display:grid;gap:8px}.lm-journal-words li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;border-top:1px solid var(--artifact-line);padding:5px 0}.lm-journal-words p{margin:2px 0 0}.lm-ratings{display:flex;flex-wrap:wrap;gap:6px}.lm-ratings button{min-width:44px;padding:7px;font-size:1.2rem}.lm-ratings [aria-pressed="true"]{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-color:var(--artifact-green-strong)}
   </style>
 </head>
 <body>
@@ -20014,16 +20017,19 @@ exports.version = "19.3.0";
       const transientStorage = new Map();
       const appStorage = {
         get temporary() { return !persistentStorage; },
+        isTemporary(key) { return !persistentStorage || transientStorage.has(key); },
         getItem(key) {
           if (transientStorage.has(key)) return transientStorage.get(key);
           try { return persistentStorage?.getItem(key) ?? null; }
           catch (_) { return null; }
         },
-        setItem(key, value) {
+        setItem(key, value, requirePersistent = false) {
           try {
-            if (persistentStorage) { persistentStorage.setItem(key, value); return; }
+            if (persistentStorage) { persistentStorage.setItem(key, value); transientStorage.delete(key); return true; }
           } catch (_) { /* A full or restricted store must not make the app disappear. */ }
+          if (requirePersistent) return false;
           transientStorage.set(key, value);
+          return true;
         },
       };
 
@@ -20038,6 +20044,106 @@ exports.version = "19.3.0";
       }
 
       const READING_TIMER_SECONDS = 15 * 60;
+      // Keep old history readable, but do not offer the retired quiz for new sessions.
+      const hasLocalQuiz = session => session.questions?.[0]?.kind === 'local_quiz_completed';
+      const fallbackToken = session => session.questions?.[0]?.kind === 'quiz_unavailable' ? session.questions[0].clientId : null;
+      function readDeviceSessions(key) {
+        try {
+          const entries = JSON.parse(appStorage.getItem(key) || '[]');
+          return Array.isArray(entries) ? entries.filter(entry => entry?.deviceOnly && fallbackToken(entry)) : [];
+        } catch (_) { return []; }
+      }
+      const QUIZ_MODE = 'recording-comprehension-v2';
+      const QUIZ_AUDIO_TYPES = new Set(['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/mpeg']);
+      const QUIZ_OPTIONS = ['A', 'B', 'C', 'D'];
+      const QUIZ_TYPES = ['begrip', 'aanwijzing', 'volgorde', 'woord'];
+      const optionFields = ['optieA', 'optieB', 'optieC', 'optieD'];
+      const quizText = (value, limit = 500) => typeof value === 'string' && value.length <= limit ? value.trim() : '';
+      const normalizedText = value => value.normalize('NFC').toLocaleLowerCase('nl').replace(/\s+/g, ' ');
+      const uniqueText = values => new Set(values.map(normalizedText)).size === values.length;
+      function quizList(value, count) {
+        if (!Array.isArray(value) || value.length !== count) return null;
+        const list = Array.from(value, item => quizText(item, 220));
+        return list.every(Boolean) && uniqueText(list) ? list : null;
+      }
+      function normalizeQuizQuestion(raw) {
+        const type = quizText(raw?.type);
+        const vraag = quizText(raw?.vraag);
+        const hint = quizText(raw?.hint);
+        const uitleg = quizText(raw?.uitleg);
+        if (!QUIZ_TYPES.includes(type) || !vraag || !hint || !uitleg || !uniqueText([hint, uitleg])) return null;
+        const base = { type, vraag, hint, uitleg };
+        if (type === 'volgorde') {
+          const gebeurtenissen = quizList(raw?.gebeurtenissen, 3);
+          return gebeurtenissen ? { ...base, gebeurtenissen } : null;
+        }
+        const options = quizList(optionFields.map(f => raw?.[f]), 4);
+        const juisteOptie = quizText(raw?.juisteOptie);
+        if (!options || !QUIZ_OPTIONS.includes(juisteOptie) || !uniqueText([hint, options[QUIZ_OPTIONS.indexOf(juisteOptie)]])) return null;
+        const choice = { ...base, optieA: options[0], optieB: options[1], optieC: options[2], optieD: options[3], juisteOptie };
+        if (type === 'aanwijzing') {
+          const aanwijzingen = quizList(raw?.aanwijzingen, 4);
+          const juisteAanwijzing = quizText(raw?.juisteAanwijzing);
+          if (!aanwijzingen || !QUIZ_OPTIONS.includes(juisteAanwijzing)
+            || !uniqueText([hint, aanwijzingen[QUIZ_OPTIONS.indexOf(juisteAanwijzing)]])) return null;
+          return { ...choice, aanwijzingen, juisteAanwijzing };
+        }
+        if (type === 'woord') {
+          const woord = quizText(raw?.woord, 60);
+          const context = quizText(raw?.context, 360);
+          const wordParts = text => normalizedText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(' ');
+          if (!woord || !context || !wordParts(woord) || !` ${wordParts(context)} `.includes(` ${wordParts(woord)} `)
+            || options[QUIZ_OPTIONS.indexOf(juisteOptie)].length > 180) return null;
+          return { ...choice, woord, context };
+        }
+        return choice;
+      }
+      function normalizeQuizQuestions(value) {
+        if (!Array.isArray(value) || value.length !== QUIZ_TYPES.length) return null;
+        const questions = Array.from(value, normalizeQuizQuestion);
+        if (questions.some(q => q === null) || new Set(questions.map(q => q?.type)).size !== QUIZ_TYPES.length
+          || !uniqueText(questions.map(q => q?.vraag ?? ''))) return null;
+        return QUIZ_TYPES.map(type => questions.find(q => q?.type === type));
+      }
+      function readRecordingQuiz(data) {
+        return data?.mode === QUIZ_MODE ? normalizeQuizQuestions(data.vragen) : null;
+      }
+      const QUIZ_LABELS = { begrip: 'Begrijpen', aanwijzing: 'Zoek het bewijs', volgorde: 'Zet op volgorde', woord: 'Raad het woord' };
+      const INITIAL_ORDERS = [[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+      const sameChoice = (a, b) => Boolean(a && b && a.length === b.length && a.every((value, i) => value === b[i]));
+      function initialQuizAnswers(questions) {
+        return Object.fromEntries(questions.map((q, i) => [i, {
+          draft: q.type === 'volgorde' ? [...INITIAL_ORDERS[Math.floor(Math.random() * INITIAL_ORDERS.length)]] : q.type === 'aanwijzing' ? [null, null] : [],
+          firstTry: null,
+          final: null,
+        }]));
+      }
+      function validQuizChoice(q, values) {
+        if (!Array.isArray(values)) return false;
+        if (q.type === 'volgorde') return values.length === 3 && new Set(values).size === 3 && Array.from(values).every(value => [0, 1, 2].includes(value));
+        return values.length === (q.type === 'aanwijzing' ? 2 : 1) && Array.from(values).every(value => QUIZ_OPTIONS.includes(value));
+      }
+      function nextQuizAttempt(q, state, values) {
+        if (!state || state.final || !validQuizChoice(q, values) || sameChoice(state.firstTry, values)) return state;
+        const isCorrect = q.type === 'volgorde' ? sameChoice(values, [0, 1, 2])
+          : values[0] === q.juisteOptie && (q.type !== 'aanwijzing' || values[1] === q.juisteAanwijzing);
+        return isCorrect || state.firstTry
+          ? { ...state, draft: values, final: { values, isCorrect, pogingen: state.firstTry ? 2 : 1 } }
+          : { ...state, draft: values, firstTry: values };
+      }
+      function moveQuizChoice(values, index, step) {
+        const next = index + step;
+        if (![1, -1].includes(step) || !Number.isInteger(index) || index < 0 || index >= values.length || next < 0 || next >= values.length) return values;
+        const moved = [...values];
+        [moved[index], moved[next]] = [moved[next], moved[index]];
+        return moved;
+      }
+      function savedQuizQuestion(q, { values, isCorrect, pogingen }) {
+        if (q.type === 'volgorde') return { ...q, gekozenVolgorde: values, isCorrect, pogingen };
+        return { ...q, gekozenOptie: values[0], ...(q.type === 'aanwijzing' ? { gekozenAanwijzing: values[1] } : {}), isCorrect, pogingen };
+      }
+      const REVIEW_FACES = [['😕', 'Niet mijn boek'], ['😐', 'Ging wel'], ['🙂', 'Leuk'], ['😄', 'Heel leuk'], ['🤩', 'Mijn favoriet']];
+      const emptyJournal = () => ({ words: [], review: null });
       const QUIZ_ENDPOINT = `${SUPABASE_URL}/functions/v1/leesmaatje-quiz`;
       const MAX_QUIZ_AUDIO_BYTES = 14 * 1024 * 1024;
 
@@ -20345,38 +20451,64 @@ exports.version = "19.3.0";
 
         const [settings, setSettings] = useState(readSettings);
         const [quizConfig, setQuizConfig] = useState(null);
+        const [quizCheck, setQuizCheck] = useState(0);
         const [groqFallback, setGroqFallback] = useState(false);
         const quizUserId = user && !offlineMode ? user.id : null;
 
         useEffect(() => {
-          setQuizConfig(null);
           setGroqFallback(Boolean(quizUserId && appStorage.getItem(`lm_groq_${quizUserId}`) === 'yes'));
+        }, [quizUserId]);
+        useEffect(() => {
+          setQuizConfig(null);
           if (!quizUserId || !supabaseClient) return;
           const controller = new AbortController();
+          let active = true;
           const timeout = setTimeout(() => controller.abort(), 9000);
           fetchQuizEdge(quizUserId, controller.signal).then(result => {
-            if (controller.signal.aborted || !result.ok) return;
-            setQuizConfig({ userId: quizUserId, enabled: result.data?.enabled === true, groqAvailable: result.data?.groqAvailable === true });
-          }).catch(() => {}).finally(() => clearTimeout(timeout));
-          return () => { controller.abort(); clearTimeout(timeout); };
-        }, [quizUserId]);
+            if (!active) return;
+            const status = result.status === 401 ? 'sign_in' : result.status === 403 ? 'not_allowed'
+              : result.status === 404 ? 'outdated' : !result.ok ? 'unavailable'
+              : result.data?.mode !== QUIZ_MODE ? 'outdated' : result.data?.enabled ? 'ready' : 'disabled';
+            setQuizConfig({ userId: quizUserId, status, groqAvailable: result.data?.groqAvailable === true });
+          }).catch(() => {
+            if (active) setQuizConfig({ userId: quizUserId, status: 'unavailable' });
+          }).finally(() => clearTimeout(timeout));
+          return () => { active = false; controller.abort(); clearTimeout(timeout); };
+        }, [quizUserId, quizCheck]);
 
         const [books, setBooks] = useState(() => {
           try { return JSON.parse(appStorage.getItem('lm_books')) || []; }
           catch (e) { return []; }
         });
 
-        const [sessions, setSessions] = useState(() => {
+        const [cloudOrLegacySessions, setSessions] = useState(() => {
           try { return JSON.parse(appStorage.getItem('lm_sessions')) || []; }
           catch (e) { return []; }
         });
+        const deviceSessionsKey = `lm_device_sessions:${user ? `account:${user.id}` : 'guest'}`;
+        const [deviceHistory, setDeviceHistory] = useState(() => ({ key: deviceSessionsKey, entries: readDeviceSessions(deviceSessionsKey) }));
+        useEffect(() => {
+          setDeviceHistory({ key: deviceSessionsKey, entries: readDeviceSessions(deviceSessionsKey) });
+        }, [deviceSessionsKey]);
+        const deviceEntries = deviceHistory.key === deviceSessionsKey ? deviceHistory.entries : [];
+        // If a server reply was lost after a successful insert, count the corresponding local copy only once.
+        const cloudTokens = new Set(cloudOrLegacySessions.map(fallbackToken).filter(Boolean));
+        const localOnly = deviceEntries.filter(entry => !cloudTokens.has(fallbackToken(entry)));
+        const sessionTime = entry => entry.savedAt || Date.parse(entry.createdAt || '') || Date.parse(sessionDay(entry.date)) || 0;
+        const sessions = localOnly.length ? [...cloudOrLegacySessions, ...localOnly].sort((a, b) => sessionTime(a) - sessionTime(b)) : cloudOrLegacySessions;
+        const writeDeviceHistory = entries => {
+          if (!appStorage.setItem(deviceSessionsKey, JSON.stringify(entries), !appStorage.temporary)) {
+            throw new Error('Lokale opslag niet beschikbaar');
+          }
+          setDeviceHistory({ key: deviceSessionsKey, entries });
+        };
 
         useEffect(() => {
           // Rewrite the old browser setting with only the fields we still use.
           appStorage.setItem('lm_settings', JSON.stringify(cleanSettings(settings)));
         }, [settings]);
         useEffect(() => { appStorage.setItem('lm_books', JSON.stringify(books)); }, [books]);
-        useEffect(() => { appStorage.setItem('lm_sessions', JSON.stringify(sessions)); }, [sessions]);
+        useEffect(() => { appStorage.setItem('lm_sessions', JSON.stringify(cloudOrLegacySessions)); }, [cloudOrLegacySessions]);
 
         const [keepScreenAwake, setKeepScreenAwake] = useState(() => inputPrefs().keepScreenAwake ?? true);
         const [wakeLockActive, setWakeLockActive] = useState(false);
@@ -20444,7 +20576,7 @@ exports.version = "19.3.0";
             if (!sessErr && cloudSessions) {
               if (cloudSessions.length > 0) {
                 setSessions(cloudSessions.map(s => ({
-                  id: s.id, date: s.date, bookTitle: s.book_title, pageRange: s.page_range, pagesRead: s.pages_read, score: s.score, maxScore: s.max_score, questions: s.questions || []
+                  id: s.id, date: s.date, createdAt: s.created_at, bookTitle: s.book_title, pageRange: s.page_range, pagesRead: s.pages_read, score: s.score, maxScore: s.max_score, questions: s.questions || []
                 })));
               } else {
                 const localSessions = JSON.parse(appStorage.getItem('lm_sessions') || '[]');
@@ -20455,7 +20587,7 @@ exports.version = "19.3.0";
                   const { data: insertedSess } = await supabaseClient.from('sessions').insert(rows).select();
                   if (insertedSess) {
                     setSessions(insertedSess.map(s => ({
-                      id: s.id, date: s.date, bookTitle: s.book_title, pageRange: s.page_range, pagesRead: s.pages_read, score: s.score, maxScore: s.max_score, questions: s.questions || []
+                      id: s.id, date: s.date, createdAt: s.created_at, bookTitle: s.book_title, pageRange: s.page_range, pagesRead: s.pages_read, score: s.score, maxScore: s.max_score, questions: s.questions || []
                     })));
                   }
                 } else {
@@ -20565,6 +20697,7 @@ exports.version = "19.3.0";
         const abortControllerRef = useRef(null);
 
         const [quizData, setQuizData] = useState(null);
+        const [quizOwner, setQuizOwner] = useState(null);
         const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
         
         const [userAnswers, setUserAnswers] = useState({});
@@ -20753,32 +20886,38 @@ exports.version = "19.3.0";
             if (error) { alert('Verwijderen lukte niet. Probeer opnieuw.'); return; }
           }
           appStorage.setItem(bookmarkKey({ id: bookId }), '');
+          appStorage.setItem(journalKey({ id: bookId }), '');
           setBooks(prev => prev.filter(b => b.id !== bookId));
         };
 
         const deleteSession = async (sessionId, e) => {
           if (e) e.stopPropagation();
           if (!confirm("Weet je zeker dat je deze leessessie wilt verwijderen?")) return;
-          if (user && supabaseClient) {
-            const { error } = await supabaseClient.from('sessions').delete().eq('user_id', user.id).eq('id', sessionId);
-            if (error) {
-              alert("Kon sessie niet verwijderen uit de cloud: " + error.message);
-              return;
+          const session = sessions.find(s => s.id === sessionId);
+          if (!session) return;
+          try {
+            const device = readDeviceSessions(deviceSessionsKey);
+            const token = fallbackToken(session);
+            const kept = device.filter(s => s.id !== sessionId && (!token || fallbackToken(s) !== token));
+            if (kept.length !== device.length) writeDeviceHistory(kept);
+            if (!session.deviceOnly && user && supabaseClient) {
+              const { error } = await supabaseClient.from('sessions').delete().eq('user_id', user.id).eq('id', sessionId);
+              if (error) throw error;
             }
-          }
-          setSessions(prev => prev.filter(s => s.id !== sessionId));
+            setSessions(prev => prev.filter(s => s.id !== sessionId));
+          } catch (_) { alert('Verwijderen lukte niet. Probeer opnieuw.'); }
         };
 
         const deleteAllSessions = async () => {
           if (!confirm("Weet je zeker dat je ALLE historische leessessies definitief wilt wissen?")) return;
-          if (user && supabaseClient) {
-            const { error } = await supabaseClient.from('sessions').delete().eq('user_id', user.id);
-            if (error) {
-              alert("Kon sessies niet wissen uit de cloud: " + error.message);
-              return;
+          try {
+            if (user && supabaseClient) {
+              const { error } = await supabaseClient.from('sessions').delete().eq('user_id', user.id);
+              if (error) throw error;
             }
-          }
-          setSessions([]);
+            setSessions([]);
+            if (readDeviceSessions(deviceSessionsKey).length) writeDeviceHistory([]);
+          } catch (_) { alert('Niet alle leessessies konden worden gewist. Probeer opnieuw.'); }
         };
 
         const cancelGenerating = () => {
@@ -20790,12 +20929,12 @@ exports.version = "19.3.0";
         };
 
         const generateQuiz = async () => {
-          if (abortControllerRef.current || !validatePages()) return;
-          if (!quizAvailable) { setReadingError('De quiz is niet beschikbaar. Je kunt je leessessie wel bewaren.'); return; }
-          if (!audioBlob || audioBlob.size < 500) { setReadingError('Deze opname is te kort voor een quiz. Neem opnieuw op of bewaar je leessessie zonder quiz.'); return; }
-          if (audioBlob.size > MAX_QUIZ_AUDIO_BYTES) { setReadingError('Deze opname is te groot voor een quiz. Neem een korter fragment op of bewaar je leessessie zonder quiz.'); return; }
+          if (sessionBusy || finishLock.current || abortControllerRef.current || view !== 'record' || readingStep !== 'pages' || !canGenerateQuiz || !validatePages()) return;
           const allowGroq = groqFallback && quizConfig.groqAvailable;
-          if (!confirm(`Voor de quiz wordt je opname naar Google Gemini gestuurd${allowGroq ? ' en bij een technische fout mogelijk ook naar Groq' : ''}. Wil je de quiz maken?`)) return;
+          if (!confirm(`Voor de leesquiz wordt je opname naar Google Gemini gestuurd${allowGroq ? ' en bij een technische fout mogelijk ook naar Groq' : ''}. Wil je de opname versturen?`)) {
+            setReadingError('Je opname is niet verstuurd. Je kunt het later opnieuw proberen.');
+            return;
+          }
 
           const controller = new AbortController();
           abortControllerRef.current = controller;
@@ -20813,24 +20952,29 @@ exports.version = "19.3.0";
             });
             controller.signal.throwIfAborted();
             if (abortControllerRef.current !== controller) return;
-            const quizArray = result.data?.vragen;
-            if (!result.ok || !Array.isArray(quizArray) || quizArray.length !== 4) {
-              const errorText = result.status === 401 ? 'Log opnieuw in om een quiz te maken.'
+            const questions = result.ok ? readRecordingQuiz(result.data) : null;
+            if (!questions) {
+              const errorText = result.status === 401 ? 'Log opnieuw in met het gezinsaccount om een quiz te maken.'
                 : result.status === 403 ? 'Dit account heeft geen toegang tot de quiz.'
-                : result.status === 404 || result.status === 503 ? 'De quiz is niet beschikbaar.'
-                : result.status === 415 ? 'Dit opnameformaat wordt niet ondersteund voor de quiz.'
-                : result.status === 504 ? 'De quiz duurde te lang.'
-                : 'De quiz kon niet gemaakt worden.';
-              setReadingError(`${errorText} Je kunt je leessessie zonder quiz bewaren.`);
+                : result.status === 404 || (result.ok && result.data?.mode !== QUIZ_MODE) ? 'Werk de quizfunctie in Supabase bij en probeer opnieuw.'
+                : result.status === 503 ? 'De quiz is niet beschikbaar. Controleer de quizfunctie in Supabase en probeer opnieuw.'
+                : result.status === 413 ? 'De opname is te groot. Neem een korter fragment op.'
+                : result.status === 415 ? 'Dit opnameformaat wordt niet ondersteund. Neem opnieuw op of probeer het in een andere browser.'
+                : result.data?.code === 'audio_too_short' || result.data?.code === 'not_enough_reading'
+                  ? 'Er was niet genoeg verstaanbare tekst voor vier vragen. Lees een iets langer stukje hardop en neem opnieuw op.'
+                : result.status === 504 ? 'Het maken van de quiz duurde te lang. Probeer opnieuw.'
+                : 'Er konden geen vier vragen uit deze opname gemaakt worden. Probeer opnieuw of neem een ander stukje op.';
+              setQuizFailed(true);
+              setReadingError(errorText);
               return;
             }
-            setQuizData(quizArray);
-            setCurrentQuestionIndex(0);
-            setUserAnswers({});
-            setView('quiz');
+            setReadingError(''); setWordMessage(null); setQuizFailed(false); setQuizData(questions); setQuizOwner(quizUserId);
+            setCurrentQuestionIndex(0); setUserAnswers(initialQuizAnswers(questions)); setView('quiz');
           } catch (err) {
             if (abortControllerRef.current !== controller) return;
-            setReadingError(err.name === 'AbortError' ? 'De quiz duurde te lang. Probeer opnieuw of bewaar je sessie zonder quiz.' : 'De quiz kon niet gemaakt worden. Probeer opnieuw of bewaar je sessie zonder quiz.');
+            setQuizFailed(true);
+            setReadingError(err.name === 'AbortError' ? 'Het maken van de quiz duurde te lang. Probeer opnieuw.'
+              : 'De quiz kon niet gemaakt worden. Controleer je verbinding en probeer opnieuw.');
           } finally {
             clearTimeout(timeoutId);
             if (abortControllerRef.current === controller) {
@@ -20840,22 +20984,52 @@ exports.version = "19.3.0";
             }
           }
         };
-        const handleAnswer = (selected) => {
+        const updateQuizAnswer = updater => {
           const q = quizData?.[currentQuestionIndex];
-          if (!q || !q[`optie${selected}`]) return;
-          const isCorrect = selected === q.juisteOptie;
-          setUserAnswers(prev => prev[currentQuestionIndex] ? prev : ({
-            ...prev,
-            [currentQuestionIndex]: { ...q, gekozenOptie: selected, isCorrect }
-          }));
+          if (view !== 'quiz' || !q || sessionBusy) return;
+          setUserAnswers(prev => {
+            const state = prev[currentQuestionIndex];
+            if (!state || state.final) return prev;
+            const next = updater(q, state);
+            return next === state ? prev : { ...prev, [currentQuestionIndex]: next };
+          });
+        };
+        const submittedQuestion = useRef(null);
+        const handleAnswer = selected => {
+          submittedQuestion.current = currentQuestionIndex;
+          updateQuizAnswer((q, state) => nextQuizAttempt(q, state, selected ? [selected] : state.draft));
+        };
+        const chooseEvidence = (part, selected) => updateQuizAnswer((q, state) => {
+          if (q.type !== 'aanwijzing' || !QUIZ_OPTIONS.includes(selected)) return state;
+          const draft = [...state.draft];
+          draft[part] = selected;
+          return { ...state, draft };
+        });
+        const moveEvent = (eventId, step, buttonId) => {
+          const restoreFocus = document.activeElement?.id === buttonId;
+          updateQuizAnswer((q, state) => {
+            if (q.type !== 'volgorde') return state;
+            const draft = moveQuizChoice(state.draft, state.draft.indexOf(eventId), step);
+            return draft === state.draft ? state : { ...state, draft };
+          });
+          if (restoreFocus) requestAnimationFrame(() => {
+            if (document.activeElement?.id !== buttonId && document.activeElement !== document.body) return;
+            document.getElementById(buttonId)?.focus();
+          });
         };
 
         const [readingStep, setReadingStep] = useState('read');
         const [timerStarted, setTimerStarted] = useState(null);
         const [elapsed, setElapsed] = useState(0);
+        const [pausedAt, setPausedAt] = useState(null);
+        const [journal, setJournal] = useState(emptyJournal);
+        const [wordDraft, setWordDraft] = useState('');
+        const [meaningDraft, setMeaningDraft] = useState('');
+        const [wordMessage, setWordMessage] = useState(null);
+        const [reviewDraft, setReviewDraft] = useState({ rating: 0, text: '' });
+        const [reviewMessage, setReviewMessage] = useState(null);
         const timerAudioRef = useRef(null);
         const timerSignalledRef = useRef(false);
-        const recordingStartedRef = useRef(null);
         const [bookmarkDraft, setBookmarkDraft] = useState('');
         const [bookmarkMessage, setBookmarkMessage] = useState(null);
         const [openingMic, setOpeningMic] = useState(false);
@@ -20863,9 +21037,12 @@ exports.version = "19.3.0";
         const [sessionBusy, setSessionBusy] = useState(false);
         const [bookBusy, setBookBusy] = useState(false);
         const [readingError, setReadingError] = useState('');
+        const [quizFailed, setQuizFailed] = useState(false);
+        const [captureFailed, setCaptureFailed] = useState(false);
         const [bookNotice, setBookNotice] = useState('');
         const [result, setResult] = useState(null);
         const finishLock = useRef(false);
+        const fallbackAttempt = useRef(null);
         const bookLock = useRef(false);
         const mainRef = useRef(null);
         const lastViewRef = useRef(view);
@@ -20909,7 +21086,7 @@ exports.version = "19.3.0";
           setTimerStarted(started);
         };
         useEffect(() => {
-          if (timerStarted === null || readingStep !== 'read' || view !== 'record') return;
+          if (timerStarted === null || pausedAt !== null || closingMic || readingStep !== 'read' || view !== 'record') return;
           const update = () => {
             const seconds = Math.max(0, Math.floor((Date.now() - timerStarted) / 1000));
             setElapsed(seconds);
@@ -20919,13 +21096,18 @@ exports.version = "19.3.0";
           const timer = setInterval(update, 250);
           document.addEventListener('visibilitychange', update);
           return () => { clearInterval(timer); document.removeEventListener('visibilitychange', update); };
-        }, [timerStarted, readingStep, view]);
+        }, [timerStarted, pausedAt, closingMic, readingStep, view]);
         useEffect(() => {
           if (lastViewRef.current === view) return;
           lastViewRef.current = view;
           if (suppressFocus.current) { suppressFocus.current = false; return; }
           if (mainRef.current) mainRef.current.focus();
         }, [view]);
+        useEffect(() => () => {
+          const capture = mediaRecorderRef.current;
+          mediaRecorderRef.current = null;
+          capture?.stream?.getTracks().forEach(track => track.stop());
+        }, []);
         useEffect(() => {
           if (!audioURL) return;
           return () => URL.revokeObjectURL(audioURL);
@@ -20934,6 +21116,42 @@ exports.version = "19.3.0";
           try { appStorage.setItem('lm_reading_ui', JSON.stringify({ keepScreenAwake })); } catch (_) {}
         }, [keepScreenAwake]);
 
+        const journalKey = book => `lm_book_journal:${user ? `account:${user.id}` : 'guest'}:${book.id}`;
+        const loadJournal = book => {
+          try {
+            const data = JSON.parse(appStorage.getItem(journalKey(book)) || 'null');
+            if (!data) return emptyJournal();
+            const words = Array.isArray(data.words) ? data.words.filter(w => typeof w?.word === 'string' && typeof w?.meaning === 'string') : [];
+            const review = Number.isInteger(data.review?.rating) && REVIEW_FACES[data.review.rating - 1] && typeof data.review.text === 'string' ? data.review : null;
+            return { words, review };
+          } catch (_) { return emptyJournal(); }
+        };
+        const writeJournal = next => {
+          if (!activeBook) return;
+          appStorage.setItem(journalKey(activeBook), JSON.stringify(next));
+          setJournal(next);
+        };
+        const saveJournalWord = (word, meaning) => {
+          if (!word) return { text: 'Vul eerst een woord in.', error: true };
+          if (journal.words.some(w => normalizedText(w.word.trim()) === normalizedText(word))) {
+            return { text: 'Dat woord zit al in je woordenschatkist.', error: true };
+          }
+          if (journal.words.length >= 100) return { text: 'Je kist is vol. Haal er een woord uit om een nieuw woord toe te voegen.', error: true };
+          try { writeJournal({ ...journal, words: [...journal.words, { word, meaning }] }); }
+          catch (_) { return { text: 'Het woord kon niet worden bewaard. Probeer opnieuw.', error: true }; }
+          return { text: `‘${word}’ zit nu in je woordenschatkist.` };
+        };
+        const addWord = () => {
+          const message = saveJournalWord(wordDraft.trim(), meaningDraft.trim());
+          if (!message.error) { setWordDraft(''); setMeaningDraft(''); }
+          setWordMessage(message);
+        };
+        const saveReview = () => {
+          if (!reviewDraft.rating) { setReviewMessage({ text: 'Kies eerst een gezichtje.', error: true }); return; }
+          const review = { rating: reviewDraft.rating, text: reviewDraft.text.trim() };
+          writeJournal({ ...journal, review });
+          setReviewDraft(review); setReviewMessage({ text: 'Je hebt je recensie bewaard.' });
+        };
         const bookmarkKey = (book) => `lm_bookmark:${user ? `account:${user.id}` : 'guest'}:${book.id}`;
         const bookmarkFor = (book) => {
           const page = Number(appStorage.getItem(bookmarkKey(book)));
@@ -20970,7 +21188,7 @@ exports.version = "19.3.0";
           if (!quietly && (view === 'record' || view === 'quiz') && next !== view && !confirm('Deze leessessie is nog niet bewaard. Wil je stoppen?')) return;
           if (next !== view) {
             suppressFocus.current = quietly;
-            if (view === 'record' || view === 'quiz') { setAudioBlob(null); setAudioURL(null); setTimerStarted(null); }
+            if (view === 'record' || view === 'quiz') { setAudioBlob(null); setAudioURL(null); setTimerStarted(null); setQuizData(null); setQuizOwner(null); setUserAnswers({}); }
             setView(next);
           }
           setShowPin(false);
@@ -20983,11 +21201,16 @@ exports.version = "19.3.0";
         const selectBook = (book) => {
           if (busy || (user && isSyncing)) return;
           finishLock.current = false;
+          fallbackAttempt.current = null;
+          setQuizFailed(false); setCaptureFailed(false);
           const bookmark = bookmarkFor(book);
           setBookmarkDraft(bookmark === null ? '' : String(bookmark));
           setBookmarkMessage(null);
           setActiveBook(book); setPages({ start: bookmark === null ? nextPage(sessions, book) : String(bookmark), end: '' });
-          setAudioURL(null); setAudioBlob(null); setLastDuration(0); setTimerStarted(null); setElapsed(0); setReadingError('');
+          const bookJournal = loadJournal(book);
+          setJournal(bookJournal); setWordDraft(''); setMeaningDraft(''); setWordMessage(null);
+          setReviewDraft(bookJournal.review || { rating: 0, text: '' }); setReviewMessage(null); setPausedAt(null);
+          setAudioURL(null); setAudioBlob(null); setLastDuration(0); setTimerStarted(null); setElapsed(0); setReadingError(''); setQuizOwner(null);
           setReadingStep('read'); setResult(null); setQuizData(null); setUserAnswers({}); setCurrentQuestionIndex(0);
           setShowPin(false);
           setView('record');
@@ -20997,101 +21220,175 @@ exports.version = "19.3.0";
           if (parentPin !== settings.pin) { setPinError(true); return; }
           navigate('parent');
         };
-        const showPages = () => {
-          if (isRecording || openingMic || closingMic) return;
-          setTimerStarted(null); setReadingStep('pages'); setReadingError('');
+        const showPages = (message = '') => {
+          setTimerStarted(null); setReadingStep('pages'); setReadingError(message);
           requestAnimationFrame(() => document.getElementById('lm-pages-title')?.focus());
         };
         const startRecording = async () => {
-          if (openingMic || isRecording || closingMic) return;
-          setReadingError('');
+          if (mediaRecorderRef.current || closingMic || readingStep !== 'read') return;
+          setReadingError(''); setCaptureFailed(false);
           if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-            setReadingError('Opnemen kan niet in deze browser. Je kunt gewoon lezen zonder opname.'); return;
+            setCaptureFailed(true);
+            setReadingError('Deze browser kan niet opnemen. Open LeesMaatje in een browser met microfoontoegang.'); return;
           }
           prepareTimerSound();
+          const capture = { stream: null, recorder: null, started: null, pausedAt: null, pausedMs: 0, finishRequested: false };
+          mediaRecorderRef.current = capture;
           setOpeningMic(true);
-          let stream;
+          const releaseTracks = () => capture.stream?.getTracks().forEach(track => track.stop());
           try {
-            stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
+            capture.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
+            // A permission request may resolve after the reading screen was closed.
+            if (mediaRecorderRef.current !== capture) { releaseTracks(); return; }
             const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported?.(t));
             let recorder;
-            try { recorder = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 16000 }); }
-            catch (_) { recorder = new MediaRecorder(stream); }
-            mediaRecorderRef.current = recorder;
+            try { recorder = new MediaRecorder(capture.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 16000 }); }
+            catch (_) { recorder = new MediaRecorder(capture.stream); }
+            capture.recorder = recorder;
             const mime = (recorder.mimeType || type || 'audio/webm').split(';')[0];
             const chunks = [];
-            setAudioMimeType(mime);
-            recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
-            recorder.onstop = () => {
-              stream.getTracks().forEach(track => track.stop());
+            const complete = (withAudio) => {
+              if (mediaRecorderRef.current !== capture) return;
               mediaRecorderRef.current = null;
-              const blob = new Blob(chunks, { type: mime });
-              setAudioBlob(blob); setAudioURL(URL.createObjectURL(blob));
-              setIsRecording(false); setClosingMic(false);
-              setTimerStarted(null); setReadingStep('pages');
-              requestAnimationFrame(() => document.getElementById('lm-pages-title')?.focus());
-            };
-            recorder.onerror = () => {
-              if (recorder.state === 'inactive') {
-                stream.getTracks().forEach(track => track.stop());
-                mediaRecorderRef.current = null; setIsRecording(false); setClosingMic(false);
-                setTimerStarted(null); setReadingError('De opname is onderbroken. Je kunt lezen en bewaren zonder opname.');
+              releaseTracks();
+              setIsRecording(false); setClosingMic(false); setPausedAt(null);
+              if (!capture.finishRequested) {
+                setTimerStarted(null); setElapsed(0);
+                setCaptureFailed(true);
+                setReadingError('De opname is onderbroken. Probeer opnieuw of rond je leessessie af zonder opname.');
+                return;
               }
+              const blob = withAudio ? new Blob(chunks, { type: mime }) : null;
+              if (!blob?.size) { showPages(); return; }
+              setAudioMimeType(mime);
+              setAudioBlob(blob); setAudioURL(URL.createObjectURL(blob));
+              showPages();
             };
+            recorder.ondataavailable = e => { if (mediaRecorderRef.current === capture && e.data?.size) chunks.push(e.data); };
+            recorder.onstop = () => complete(true);
+            recorder.onerror = () => complete(false);
             recorder.start(1000);
             setAudioURL(null); setAudioBlob(null);
-            const started = Date.now();
-            recordingStartedRef.current = started;
-            if (timerStarted === null) startTimerClock(started);
+            capture.started = Date.now();
+            setPausedAt(null); startTimerClock(capture.started);
             setIsRecording(true);
+            requestAnimationFrame(() => document.getElementById('lm-reading-pause')?.focus());
           } catch (_) {
-            stream?.getTracks().forEach(track => track.stop());
+            releaseTracks();
+            if (mediaRecorderRef.current !== capture) return;
             mediaRecorderRef.current = null;
-            setReadingError('De microfoon ging niet aan. Controleer de toestemming of lees zonder opname.');
-          } finally { setOpeningMic(false); }
+            setCaptureFailed(true);
+            setReadingError('De microfoon ging niet aan. Probeer opnieuw met microfoontoegang, of rond je leessessie af zonder opname.');
+          } finally {
+            if (mediaRecorderRef.current === capture || mediaRecorderRef.current === null) setOpeningMic(false);
+          }
         };
-        const stopRecording = () => {
-          const recorder = mediaRecorderRef.current;
-          if (!isRecording || closingMic || !recorder || recorder.state === 'inactive') return;
-          const started = recordingStartedRef.current;
-          setLastDuration(started === null ? 0 : Math.max(0, Math.floor((Date.now() - started) / 1000)));
-          recordingStartedRef.current = null;
+        const toggleReadingPause = () => {
+          const capture = mediaRecorderRef.current;
+          if (!capture?.recorder || capture.finishRequested) return;
+          const recorder = capture.recorder;
+          const now = Date.now();
+          try {
+            if (capture.pausedAt === null && recorder.state === 'recording') {
+              recorder.pause();
+              capture.stream.getAudioTracks().forEach(track => { track.enabled = false; });
+              capture.pausedAt = now;
+              setElapsed(Math.max(0, Math.floor((now - capture.started - capture.pausedMs) / 1000)));
+              setPausedAt(now);
+            } else if (capture.pausedAt !== null && recorder.state === 'paused') {
+              recorder.resume();
+              capture.stream.getAudioTracks().forEach(track => { track.enabled = true; });
+              capture.pausedMs += now - capture.pausedAt;
+              capture.pausedAt = null;
+              setTimerStarted(capture.started + capture.pausedMs);
+              setPausedAt(null);
+            }
+            setReadingError('');
+          } catch (_) { setReadingError('De opname kon niet pauzeren of hervatten. Probeer opnieuw of rond je sessie af.'); }
+        };
+        const finishReading = () => {
+          if (closingMic) return;
+          const capture = mediaRecorderRef.current;
+          if (!capture?.recorder || capture.finishRequested) return;
+          capture.finishRequested = true;
+          setLastDuration(capture.started === null ? 0 : Math.max(0, Math.floor(((capture.pausedAt ?? Date.now()) - capture.started - capture.pausedMs) / 1000)));
           setClosingMic(true);
-          recorder.stop();
+          try {
+            if (capture.recorder.state !== 'inactive') capture.recorder.stop();
+          } catch (_) {
+            mediaRecorderRef.current = null;
+            capture.stream?.getTracks().forEach(track => track.stop());
+            setIsRecording(false); setClosingMic(false); setPausedAt(null);
+            showPages();
+          }
         };
-        const saveReading = async (withQuiz = false) => {
-          if (finishLock.current || !activeBook) return;
+        const restartRecording = () => {
+          if (view !== 'record' || readingStep !== 'pages' || busy) return;
+          if (audioBlob && !confirm('Je huidige opname wordt gewist. Wil je opnieuw opnemen?')) return;
+          setAudioURL(null); setAudioBlob(null); setLastDuration(0); setElapsed(0); setReadingError('');
+          setQuizData(null); setQuizOwner(null); setUserAnswers({}); setQuizFailed(false); setCaptureFailed(false); setReadingStep('read');
+          requestAnimationFrame(() => document.getElementById('lm-reading-start')?.focus());
+        };
+        const saveReading = async (withoutQuiz = false) => {
+          if (finishLock.current || !activeBook || readingStep !== 'pages') return;
+          if (withoutQuiz) {
+            if (view !== 'record' || !canSaveWithoutQuiz || busy || abortControllerRef.current) return;
+          } else {
+            if (view !== 'quiz' || !audioBlob || quizData?.length !== QUIZ_TYPES.length) return;
+            if (!quizUserId || quizOwner !== quizUserId) { setReadingError('Log opnieuw in met hetzelfde gezinsaccount om deze sessie te bewaren.'); return; }
+            if (quizData.some((q, i) => !validQuizChoice(q, userAnswers[i]?.final?.values))) return;
+          }
           const range = validatePages();
-          if (!range || (withQuiz && (!quizData || quizData.some((_, i) => !userAnswers[i])))) return;
+          if (!range) return;
           finishLock.current = true;
           setSessionBusy(true);
-          const questions = withQuiz ? quizData.map((_, i) => userAnswers[i]) : [];
-          const score = questions.filter(q => q.isCorrect).length;
-          const maxScore = questions.length;
-          const date = new Date().toLocaleDateString('nl-NL');
+          if (withoutQuiz && !fallbackAttempt.current) {
+            fallbackAttempt.current = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          }
+          const questions = withoutQuiz ? [{ kind: 'quiz_unavailable', clientId: fallbackAttempt.current }] : quizData.map((q, i) => savedQuizQuestion(q, userAnswers[i].final));
+          const score = withoutQuiz ? 0 : questions.filter(q => q.isCorrect).length;
+          const maxScore = withoutQuiz ? 0 : questions.length;
+          const savedAt = Date.now();
+          const date = new Date(savedAt).toLocaleDateString('nl-NL');
           const pageRange = `${range.start} t/m ${range.end}`;
           const pagesRead = range.end - range.start + 1;
-          let saved = { id: Date.now(), date, bookTitle: activeBook.title, pageRange, pagesRead, score, maxScore, questions };
+          let saved = { id: savedAt, savedAt, date, bookTitle: activeBook.title, pageRange, pagesRead, score, maxScore, questions };
           try {
-            if (user && supabaseClient) {
-              const { data, error } = await supabaseClient.from('sessions').insert({
-                user_id: user.id, book_title: activeBook.title, date, page_range: pageRange,
-                pages_read: pagesRead, score, max_score: maxScore, questions,
-              }).select().single();
-              if (error || !data) throw error || new Error('Geen opgeslagen sessie ontvangen');
-              saved.id = data.id;
+            let savedToCloud = false;
+            if (quizUserId && supabaseClient) {
+              try {
+                let request = supabaseClient.from('sessions').insert({
+                  user_id: quizUserId, book_title: activeBook.title, date, page_range: pageRange,
+                  pages_read: pagesRead, score, max_score: maxScore, questions,
+                }).select();
+                // A failed quiz must not force a second long wait if the device has gone offline.
+                if (withoutQuiz) request = request.abortSignal(AbortSignal.timeout(8000));
+                const { data, error } = await request.single();
+                if (error || data?.id == null) throw error || new Error('Geen opgeslagen sessie ontvangen');
+                saved.id = data.id;
+                savedToCloud = true;
+              } catch (error) { if (!withoutQuiz) throw error; }
             }
-            setSessions(prev => [...prev, saved]);
+            if (savedToCloud) {
+              setSessions(prev => prev.some(s => s.id === saved.id) ? prev : [...prev, saved]);
+            } else if (withoutQuiz) {
+              saved = { ...saved, id: `device-${fallbackAttempt.current}`, deviceOnly: true, temporary: appStorage.temporary };
+              const device = readDeviceSessions(deviceSessionsKey);
+              writeDeviceHistory([...device.filter(s => s.id !== saved.id), saved]);
+            } else {
+              throw new Error('Cloudopslag niet beschikbaar');
+            }
             const bookmark = bookmarkFor(activeBook);
             if (bookmark !== null && range.start <= bookmark && range.end >= bookmark && Number.isSafeInteger(range.end + 1)) {
               appStorage.setItem(bookmarkKey(activeBook), String(range.end + 1));
             }
-            setResult(saved);
+            setResult(saved); setQuizData(null); setQuizOwner(null); setUserAnswers({});
             setAudioURL(null); setAudioBlob(null); setTimerStarted(null);
             setView('result');
           } catch (_) {
             finishLock.current = false;
-            setReadingError('Je leessessie is nog niet bewaard. Controleer je verbinding en probeer opnieuw. Je pagina’s staan hier nog.');
+            setReadingError(withoutQuiz ? 'Bewaren lukte niet, ook niet op dit apparaat. Je pagina’s staan hier nog. Probeer opnieuw of maak opslagruimte vrij.'
+              : 'Je leessessie is nog niet bewaard. Controleer je verbinding en probeer opnieuw. Je pagina’s staan hier nog.');
           } finally { setSessionBusy(false); }
         };
         const saveFoundBook = async (book) => {
@@ -21120,15 +21417,16 @@ exports.version = "19.3.0";
           handleScannedOrTypedIsbn(isbn);
         };
 
-        const routeIds = { 'start-hero': 'home', 'start-mission': 'home', 'my-shelf': 'shelf', 'add-book': 'add-book', 'garden-hero': 'garden', 'garden-week': 'garden', 'garden-stickers': 'garden', 'reading': 'record', 'reading-bookmark': 'record', 'reading-controls': 'record', 'reading-pages': 'record', 'quiz': 'quiz', 'session-result': 'result', 'parent': 'parent', 'parent-settings': 'parent', 'parent-history': 'parent', 'quiz-chart': 'parent', 'pages-chart': 'parent' };
+        const routeIds = { 'start-hero': 'home', 'start-mission': 'home', 'my-shelf': 'shelf', 'add-book': 'add-book', 'garden-hero': 'garden', 'garden-week': 'garden', 'garden-stickers': 'garden', 'reading': 'record', 'reading-bookmark': 'record', 'reading-controls': 'record', 'reading-pages': 'record', 'reading-vocabulary': 'record', 'book-review': 'record', 'quiz': 'quiz', 'session-result': 'result', 'parent': 'parent', 'parent-settings': 'parent', 'parent-history': 'parent', 'quiz-chart': 'parent', 'pages-chart': 'parent' };
         useEffect(() => {
           if (!window.GleanBridge) return;
           window.gleanArtifact = { ...window.gleanArtifact, revealElement: async (target) => {
             if (busy || target.startsWith('parent') || target.endsWith('-chart')) return; // respecteer de ouder-PIN
-            const targetView = routeIds[target] || (target.startsWith('book-') ? 'shelf' : target.startsWith('sticker-') ? 'garden' : null);
+            const isJournalTarget = target === 'reading-vocabulary' || target === 'book-review';
+            const targetView = isJournalTarget && view === 'result' ? 'result' : routeIds[target] || (target.startsWith('book-') ? 'shelf' : target.startsWith('sticker-') ? 'garden' : null);
             if (!targetView || (targetView === 'record' && !activeBook) || (targetView === 'quiz' && !quizData) || (targetView === 'result' && !result)) return;
-            if (targetView === 'record' && target === 'reading-pages') setReadingStep('pages');
-            if (targetView === 'record' && (target === 'reading' || target === 'reading-bookmark' || target === 'reading-controls')) setReadingStep('read');
+            if (targetView === 'record' && readingStep !== 'read' && target !== 'reading-pages') return;
+            if (target === 'reading-pages' && readingStep !== 'pages') return;
             if (targetView !== view) { suppressFocus.current = true; setView(targetView); }
             setShowPin(false);
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -21138,7 +21436,15 @@ exports.version = "19.3.0";
         useEffect(() => {
           if (view !== 'quiz') return;
           document.getElementById('lm-quiz-question')?.focus();
-        }, [currentQuestionIndex]);
+        }, [view, currentQuestionIndex]);
+        const quizAnswer = userAnswers[currentQuestionIndex];
+        const answerStage = quizAnswer?.final ? 'final' : quizAnswer?.firstTry ? 'retry' : 'open';
+        useEffect(() => {
+          if (view !== 'quiz' || submittedQuestion.current !== currentQuestionIndex || answerStage === 'open') return;
+          submittedQuestion.current = null;
+          if (answerStage === 'final') document.getElementById('lm-quiz-explanation')?.focus();
+          else document.querySelector('#lm-quiz-card .lm-answer:not(:disabled), #lm-quiz-card .lm-order button[aria-disabled=false]')?.focus();
+        }, [view, currentQuestionIndex, answerStage]);
         useEffect(() => {
           const onReadingPage = view === 'record' && readingStep === 'read' && keepScreenAwake && !showPin;
           const onVisible = () => { if (onReadingPage && document.visibilityState === 'visible') acquireWakeLock(); };
@@ -21161,7 +21467,8 @@ exports.version = "19.3.0";
                 field('Wachtwoord', { type: 'password', value: authPassword, autoComplete: authMode === 'login' ? 'current-password' : 'new-password', minLength: 6, onChange: e => setAuthPassword(e.target.value), onKeyDown: enter(handleAuthSubmit) }),
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
-            textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }))));
+            textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -21170,15 +21477,29 @@ exports.version = "19.3.0";
         const now = new Date();
         const mission = MISSIONS[(now.getDay() + 6) % 7];
         const q = quizData?.[currentQuestionIndex];
-        const pick = userAnswers[currentQuestionIndex];
-        const quizAvailable = Boolean(quizUserId && quizConfig?.userId === quizUserId && quizConfig.enabled);
+        const quizStatus = !quizUserId ? 'guest' : quizConfig?.userId === quizUserId ? quizConfig.status : 'checking';
+        const quizAvailable = quizStatus === 'ready';
+        const quizServiceNote = {
+          guest: 'Voor de quiz over je opname is een gezinsaccount nodig. Zonder account kun je je leessessie op dit apparaat bewaren.',
+          checking: 'Even kijken of de leesquiz beschikbaar is…',
+          outdated: 'Laat een ouder de quizfunctie (leesmaatje-quiz) in Supabase bijwerken.',
+          disabled: 'De quizfunctie staat uit of mist een Gemini-sleutel. Vraag een ouder om te helpen.',
+          sign_in: 'Log opnieuw in met je gezinsaccount om een quiz te maken.',
+          not_allowed: 'Dit gezinsaccount heeft geen toegang tot de quiz. Vraag een ouder om te helpen.',
+          unavailable: 'De quizfunctie is niet bereikbaar. Controleer je internetverbinding en probeer opnieuw.',
+        }[quizStatus];
+        const recordingIssue = !audioBlob?.size ? 'Er is geen opname bewaard. Neem je fragment opnieuw op.'
+          : audioBlob.size < 500 ? 'De opname is te kort. Lees een iets langer fragment hardop.'
+          : audioBlob.size > MAX_QUIZ_AUDIO_BYTES ? 'De opname is te groot. Neem een korter fragment op.'
+          : !QUIZ_AUDIO_TYPES.has(audioMimeType) ? 'Dit opnameformaat wordt niet ondersteund. Probeer een andere browser.' : '';
+        const canGenerateQuiz = quizAvailable && !recordingIssue;
+        const canSaveWithoutQuiz = Boolean(recordingIssue || quizFailed || (!quizAvailable && quizStatus !== 'checking'));
         const lastBook = [...sessions].reverse().map(s => books.find(b => b.title === s.bookTitle)).find(Boolean);
         const pageError = readingError && note(readingError, true);
         const backShelf = () => navigate('shelf');
         const status = user && isSyncing ? ui('p', 'lm-subtle', { role: 'status' }, 'Je boeken en sterren worden opgehaald…') : null;
-        const busySaving = sessionBusy ? 'Even bewaren…' : 'Bewaar mijn leessessie ✦';
         const stepLabel = (label, active) => h('li', { 'aria-current': active ? 'step' : undefined }, label);
-        const renderSteps = (at) => ui('ol', 'lm-flow', { 'aria-label': 'Stappen van je leessessie' }, stepLabel('1. Lezen', at === 1), stepLabel('2. Pagina’s', at === 2), stepLabel('3. Leesster', at === 3));
+        const renderSteps = (at) => ui('ol', 'lm-flow', { 'aria-label': 'Stappen van je leessessie' }, stepLabel('1. Lezen', at === 1), stepLabel('2. Pagina’s', at === 2), stepLabel('3. Leesquiz', at === 3), stepLabel('4. Leesster', at === 4));
         const renderBook = b => {
           const bookmark = bookmarkFor(b);
           return ui('button', 'lm-book', { type: 'button', key: b.id, 'data-glean-id': `book-${b.id}`, onClick: () => selectBook(b), disabled: !!user && isSyncing },
@@ -21212,7 +21533,7 @@ exports.version = "19.3.0";
           block('section', 'lm-card lm-garden-hero', 'garden-hero',
             ui('div', 'lm-garden-copy', null, ui('p', 'lm-tag', null, '✦ Eén ster per leessessie'), ui('h1', 'lm-display', null, 'Mijn Leestuin'),
               ui('div', 'lm-count', null, h('span', { 'aria-hidden': true }, '✦'), h('span', null, starLabel)),
-              ui('p', 'lm-body-copy lm-subtle', null, count ? 'Elke keer dat je leest en je sessie bewaart, groeit je tuin. Met of zonder quiz.' : 'Bewaar je eerste leessessie en zie je eerste ster oplichten.')),
+              ui('p', 'lm-body-copy lm-subtle', null, count ? 'Na elke bewaarde leessessie met leesquiz groeit je tuin.' : 'Bewaar je eerste leessessie en zie je eerste ster oplichten.')),
             h(StoryArt, { garden: true, count })),
           status,
           block('section', 'lm-card lm-section', 'garden-week',
@@ -21257,7 +21578,6 @@ exports.version = "19.3.0";
               btn(bookBusy ? 'Even bewaren…' : 'Zet op mijn boekenplank', submitManualBook, 'primary', { disabled: bookBusy })),
             bookNotice && note(bookNotice, true)));
 
-        const openTimer = () => { prepareTimerSound(); startTimerClock(); setReadingError(''); };
         const timerActive = timerStarted !== null;
         const timerFinished = timerActive && elapsed >= READING_TIMER_SECONDS;
         const timerDisplay = timerFinished ? `+${formatTime(elapsed - READING_TIMER_SECONDS)}` : formatTime(READING_TIMER_SECONDS - elapsed);
@@ -21271,70 +21591,163 @@ exports.version = "19.3.0";
               bookmarkMessage && note(bookmarkMessage.text, bookmarkMessage.error),
               ui('div', 'lm-actions', null, btn('Bladwijzer bewaren', saveBookmark, 'soft'), savedPage !== null && textBtn('Verwijder bladwijzer', removeBookmark))));
         };
+        const journalLocation = activeBook && appStorage.isTemporary(journalKey(activeBook)) ? 'In dit venster, zolang het open blijft.' : 'Op dit apparaat. Wordt niet gesynchroniseerd.';
+        const wordChest = () => block('section', 'lm-card lm-journal lm-section lm-stack', 'reading-vocabulary',
+          ui('h2', 'lm-section-title', null, 'Woordenschatkist'),
+          ui('p', 'lm-subtle', null, `Bewaar mooie, grappige of moeilijke woorden uit dit boek. ${journalLocation}`),
+          field('Nieuw woord', { value: wordDraft, maxLength: 60, onChange: e => { setWordDraft(e.target.value); setWordMessage(null); }, onKeyDown: enter(addWord) }),
+          field('Wat betekent het? (optioneel)', { value: meaningDraft, maxLength: 180, onChange: e => setMeaningDraft(e.target.value), onKeyDown: enter(addWord) }),
+          ui('div', '', null, btn('Bewaar woord', addWord, 'soft')),
+          wordMessage && note(wordMessage.text, wordMessage.error),
+          journal.words.length ? ui('ul', 'lm-journal-words', { 'aria-label': 'Bewaarde woorden' }, journal.words.map(w =>
+            ui('li', '', { key: w.word }, ui('div', 'lm-break', null, h('strong', null, w.word), w.meaning && ui('p', 'lm-subtle', null, w.meaning)),
+              textBtn('Verwijder', () => {
+                writeJournal({ ...journal, words: journal.words.filter(item => item.word !== w.word) });
+                setWordMessage({ text: `‘${w.word}’ is verwijderd.` });
+              }, { 'aria-label': `Verwijder ${w.word}` })))) : ui('p', 'lm-subtle', null, 'Je woordenschatkist is nog leeg.'));
+        const bookReview = () => block('section', 'lm-card lm-journal lm-section lm-stack', 'book-review',
+          ui('h2', 'lm-section-title', null, 'Mijn boekrecensie'),
+          ui('p', 'lm-subtle', null, `Wat vond je van dit boek? ${journalLocation}`),
+          ui('div', 'lm-ratings', { role: 'group', 'aria-label': 'Waardering van 1 tot 5' }, REVIEW_FACES.map(([face, name], i) =>
+            btn(face, () => { setReviewDraft({ ...reviewDraft, rating: i + 1 }); setReviewMessage(null); }, 'plain', { key: name, 'aria-pressed': reviewDraft.rating === i + 1, 'aria-label': `${i + 1} van 5: ${name}` }))),
+          reviewDraft.rating > 0 && ui('p', 'lm-subtle', null, REVIEW_FACES[reviewDraft.rating - 1][1]),
+          ui('label', 'lm-label', null, 'Waarom? (optioneel)', h('textarea', { className: 'lm-input', maxLength: 280, rows: 3, value: reviewDraft.text,
+            onChange: e => { setReviewDraft({ ...reviewDraft, text: e.target.value }); setReviewMessage(null); } })),
+          ui('div', 'lm-actions', null, btn('Bewaar recensie', saveReview, 'soft'), journal.review && textBtn('Verwijder recensie', () => {
+            if (!confirm('Wil je je recensie verwijderen?')) return;
+            writeJournal({ ...journal, review: null }); setReviewDraft({ rating: 0, text: '' }); setReviewMessage({ text: 'Je recensie is verwijderd.' });
+          })),
+          reviewMessage && note(reviewMessage.text, reviewMessage.error));
         const reading = () => block('section', 'lm-narrow', 'reading',
           renderSteps(readingStep === 'pages' ? 2 : 1),
           ui('div', 'lm-bookline', null, h(Cover, { book: activeBook }), h('div', null, ui('h1', 'lm-section-title', null, activeBook.title), ui('p', 'lm-subtle', null, activeBook.author))),
-          readingStep === 'read' ? ui('div', 'lm-card', null,
+          readingStep === 'read' ? h(React.Fragment, null, ui('div', 'lm-card', null,
             ui('h2', 'lm-display', null, 'Veel leesplezier!'),
             ui('p', 'lm-body-copy', null, 'Lees zoveel of zo weinig als je wilt. Elke bewaarde leessessie telt.'),
-            timerActive && h(React.Fragment, null,
-              ui('p', 'lm-timer', { role: 'timer', 'aria-label': `${timerFinished ? 'Extra leestijd' : 'Resterende tijd'}: ${timerDisplay}` }, timerDisplay),
-              timerFinished ? note('15 minuten voorbij. Lees gerust verder.') : ui('p', 'lm-body-copy lm-subtle', null, 'Na 15 minuten hoor je een signaal. Je hoeft dan niet te stoppen.'),
-              ui('p', 'lm-body-copy lm-subtle lm-small', null, isRecording ? 'Je microfoon neemt op.' : 'Je microfoon staat uit.')),
-            pageError,
-            ui('div', 'lm-actions', null,
-              isRecording ? btn(closingMic ? 'Opname afronden…' : 'Stop de opname →', stopRecording, 'primary', { disabled: closingMic }) : btn('Ik ben klaar met lezen →', showPages, 'primary', { disabled: openingMic || closingMic }),
-              !isRecording && !openingMic && (timerActive ? btn('Zet timer uit', () => setTimerStarted(null), 'plain') : btn('Start timer van 15 minuten', openTimer, 'plain'))),
             block('div', 'lm-stack lm-section', 'reading-controls',
-              !isRecording && h(React.Fragment, null,
-                ui('p', 'lm-subtle lm-small', null, 'Zonder opname krijg je ook een ster.'),
-                ui('div', 'lm-actions', null, btn(openingMic ? 'Microfoon openen…' : 'Neem mijn voorlezen op', startRecording, 'soft', { disabled: openingMic || closingMic }))),
+              timerActive && h(React.Fragment, null,
+                ui('p', 'lm-timer', { role: 'timer', 'aria-label': `${timerFinished ? 'Extra leestijd' : 'Resterende tijd'}: ${timerDisplay}` }, timerDisplay),
+                timerFinished ? note('15 minuten voorbij. Lees gerust verder.') : ui('p', 'lm-body-copy lm-subtle', null, 'Na 15 minuten hoor je een signaal. Je hoeft dan niet te stoppen.')),
+              ui('p', 'lm-subtle lm-small', { role: 'status' }, openingMic ? 'Wachten op toestemming voor de microfoon.' : closingMic ? 'De opname wordt afgerond.' : pausedAt !== null ? 'Gepauzeerd. De timer en de opname staan stil.' : isRecording ? 'Je leest en neemt op.' : 'Lees hardop. De timer en de opname starten samen. Na het lezen volgt een quiz over je opname. We versturen je opname alleen als je toestemming geeft.'),
+              isRecording && pausedAt === null && !closingMic && ui('p', 'lm-subtle lm-small', null, 'Een woord bewaren? Tik eerst op Pauzeren.'),
+              !isRecording && !openingMic && quizServiceNote && note(quizServiceNote, quizStatus !== 'checking'),
+              pageError,
+              ui('div', 'lm-actions', null,
+                isRecording ? h(React.Fragment, null,
+                  btn(pausedAt !== null ? 'Verder lezen en opnemen' : 'Pauzeren', toggleReadingPause, 'primary', { id: 'lm-reading-pause', disabled: closingMic }),
+                  btn(closingMic ? 'Opname afronden…' : 'Ik ben klaar met lezen →', finishReading, 'plain', { disabled: closingMic })) :
+                  h(React.Fragment, null,
+                    btn(openingMic ? 'Microfoon openen…' : 'Lezen en opnemen', startRecording, 'primary', { id: 'lm-reading-start', disabled: openingMic || closingMic }),
+                    captureFailed && btn('Ik ben klaar met lezen →', () => showPages(), 'plain', { disabled: openingMic }))),
               ui('label', 'lm-check', null, h('input', { type: 'checkbox', checked: keepScreenAwake, onChange: e => setKeepScreenAwake(e.target.checked) }), 'Scherm aanhouden tijdens het lezen'),
               keepScreenAwake && ui('p', 'lm-subtle lm-small', null, wakeLockActive ? 'Je scherm blijft aan op deze pagina.' : 'Je browser houdt het scherm nu niet actief aan.')),
-            readingBookmark()) :
+            readingBookmark()),
+            (!isRecording || pausedAt !== null) && !openingMic && !closingMic && wordChest(),
+            !isRecording && !openingMic && !closingMic && bookReview()) :
           block('section', 'lm-card', 'reading-pages',
             ui('h2', 'lm-section-title', { id: 'lm-pages-title', tabIndex: -1 }, 'Wat heb je gelezen?'),
-            ui('p', 'lm-body-copy', null, 'Vul de eerste en laatste pagina in. Ook één pagina telt.'),
+            ui('p', 'lm-body-copy', null, 'Vul de eerste en laatste pagina in. Daarna krijg je vier vragen over jouw opname als de quiz beschikbaar is.'),
             ui('div', 'lm-pages', null,
               field('Eerste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.start, onChange: e => setPages({ ...pages, start: e.target.value }), disabled: isGenerating || sessionBusy }),
               field('Laatste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.end, onChange: e => setPages({ ...pages, end: e.target.value }), disabled: isGenerating || sessionBusy })),
             audioURL && ui('div', 'lm-stack lm-audio', null, ui('p', 'lm-subtle', null, `Luister je opname terug · ${formatTime(lastDuration)}`),
               h('audio', { controls: true, src: audioURL, preload: 'metadata', 'aria-label': 'Je voorleesopname' })),
             pageError,
-            isGenerating ? ui('div', 'lm-stack', null, note(`${loadingStatus || 'De quiz wordt gemaakt…'} (${generatingSeconds}s)`), btn('Stop met quiz maken', cancelGenerating, 'plain')) : h(React.Fragment, null,
-              ui('div', 'lm-actions', null, btn(busySaving, () => saveReading(false), 'primary', { disabled: sessionBusy }),
-                audioURL && quizAvailable && btn('Maak ook een quiz', generateQuiz, 'soft', { disabled: sessionBusy })),
-              audioURL && ui('p', 'lm-body-copy lm-subtle lm-small', null, quizAvailable ? 'Alleen als je een quiz maakt, sturen we je opname naar Gemini. Bewaren zonder quiz verstuurt de opname niet.' : 'Je kunt je opname terugluisteren. Bewaren verstuurt de opname niet.'),
-              textBtn('← Verder lezen', () => { setReadingStep('read'); setReadingError(''); }, { disabled: sessionBusy }))));
+            recordingIssue && note(recordingIssue, true),
+            quizServiceNote && note(quizServiceNote, quizStatus !== 'checking'),
+            isGenerating ? ui('div', 'lm-stack', null,
+              note(`${loadingStatus || 'De quiz wordt gemaakt…'} (${generatingSeconds}s)`),
+              btn('Stop met vragen maken', () => {
+                cancelGenerating(); setReadingError('Gestopt. Je kunt opnieuw vragen laten maken van dezelfde opname.');
+              }, 'plain')) :
+              ui('div', 'lm-actions', null,
+                canGenerateQuiz && btn(readingError ? 'Probeer opnieuw met deze opname' : 'Maak vragen over mijn opname', generateQuiz, 'primary', { disabled: sessionBusy }),
+                !quizAvailable && !['guest', 'checking'].includes(quizStatus) && btn('Controleer quiz opnieuw', () => { setReadingError(''); setQuizConfig(null); setQuizCheck(i => i + 1); }, 'soft', { disabled: sessionBusy }),
+                btn('Opnieuw opnemen', restartRecording, 'plain', { disabled: sessionBusy }),
+                canSaveWithoutQuiz && btn(sessionBusy ? 'Even bewaren…' : 'Bewaar zonder quiz', () => saveReading(true), canGenerateQuiz ? 'soft' : 'primary', { disabled: sessionBusy }))));
 
-        const quiz = () => block('section', 'lm-narrow', 'quiz',
-          ui('div', 'lm-card', null,
-            ui('p', 'lm-tag lm-kicker', null, `Leesquiz · vraag ${currentQuestionIndex + 1} van ${quizData.length}`),
-            h('progress', { className: 'lm-meter', max: quizData.length, value: currentQuestionIndex + 1, 'aria-label': 'Vraagnummer in de leesquiz' }),
-            ui('h1', 'lm-section-title lm-section lm-break', { id: 'lm-quiz-question', tabIndex: -1 }, q.vraag),
-            ui('div', 'lm-options', null, ['A', 'B', 'C', 'D'].map(opt => q[`optie${opt}`] && ui('button',
-              `lm-answer${pick && opt === q.juisteOptie ? ' is-correct' : ''}${pick && opt === pick.gekozenOptie ? ' is-picked' : ''}`,
-              { key: opt, type: 'button', disabled: Boolean(pick) || sessionBusy, onClick: () => handleAnswer(opt) },
-              h('strong', null, opt), h('span', null, q[`optie${opt}`]), pick && opt === q.juisteOptie && ui('b', 'lm-answer-mark', { 'aria-label': 'Juist antwoord' }, '✓')))),
-            pick && ui('p', 'lm-hint', { role: 'status' }, pick.isCorrect ? 'Goed gezien!' : `Goed geprobeerd! Het antwoord is ${q.juisteOptie}.`),
-            pageError,
-            ui('div', 'lm-actions', null,
-              currentQuestionIndex > 0 && btn('← Vorige', () => setCurrentQuestionIndex(i => i - 1), 'plain', { disabled: sessionBusy }),
-              btn(sessionBusy ? 'Even bewaren…' : currentQuestionIndex + 1 === quizData.length ? 'Rond af en krijg je ster ✦' : 'Volgende vraag →', () => {
-                if (currentQuestionIndex + 1 === quizData.length) return saveReading(true);
-                else setCurrentQuestionIndex(i => i + 1);
-              }, 'primary', { disabled: !pick || sessionBusy })),
-            textBtn('Sla de quiz over en bewaar mijn leessessie', () => saveReading(false), { disabled: sessionBusy })));
+        const quiz = () => {
+          const lastQuestion = currentQuestionIndex === quizData.length - 1;
+          const { draft, firstTry, final } = quizAnswer;
+          const answered = Boolean(final);
+          const paired = q.type === 'aanwijzing';
+          const ordered = q.type === 'volgorde';
+          const vocab = q.type === 'woord';
+          const canCheck = !answered && !sessionBusy && validQuizChoice(q, draft) && !sameChoice(firstTry, draft);
+          const wordSaved = vocab && journal.words.some(w => normalizedText(w.word.trim()) === normalizedText(q.woord));
+          const answers = (part, options, correct) => ui('div', 'lm-options', null, QUIZ_OPTIONS.map((opt, index) => {
+            const selected = draft[part] === opt;
+            return ui('button', `lm-answer${answered && opt === correct ? ' is-correct' : ''}${selected ? ' is-picked' : ''}`, {
+              key: opt, type: 'button', disabled: answered || sessionBusy || (!paired && firstTry?.[0] === opt),
+              'aria-pressed': paired ? selected : undefined,
+              onClick: () => paired ? chooseEvidence(part, opt) : handleAnswer(opt),
+            }, h('strong', null, opt), h('span', 'lm-break', null, options[index]),
+              answered && opt === correct && ui('b', 'lm-answer-mark', { 'aria-label': 'Juist antwoord' }, '✓'));
+          }));
+          const eventOrder = ui('ol', 'lm-order', { 'aria-label': 'Jouw volgorde' }, ordered && draft.map((id, index) =>
+            ui('li', '', { key: id }, ui('span', 'lm-order-number', { 'aria-hidden': true }, `${index + 1}`),
+              ui('span', 'lm-break', null, q.gebeurtenissen[id]),
+              !answered && ui('div', 'lm-order-controls', null, [-1, 1].map(step => {
+                const buttonId = `lm-order-${id}-${step}`;
+                const blocked = sessionBusy || index + step < 0 || index + step >= draft.length;
+                const direction = step < 0 ? 'omhoog' : 'omlaag';
+                return btn(step < 0 ? '↑' : '↓', () => { if (!blocked) moveEvent(id, step, buttonId); }, 'soft', {
+                  key: step, id: buttonId, 'aria-disabled': blocked, 'aria-label': `Verplaats ${direction}: ${q.gebeurtenissen[id]}`,
+                });
+              })))));
+          return block('section', 'lm-narrow', 'quiz', renderSteps(3),
+            ui('div', 'lm-card', { id: 'lm-quiz-card' },
+              ui('p', 'lm-tag lm-kicker', null, `Leesquiz · vraag ${currentQuestionIndex + 1} van ${quizData.length}`),
+              h('progress', { className: 'lm-meter', max: quizData.length, value: currentQuestionIndex + 1, 'aria-label': 'Vraagnummer in de leesquiz' }),
+              ui('p', 'lm-subtle lm-small lm-section', null, QUIZ_LABELS[q.type]),
+              ui('h1', 'lm-section-title lm-break', { id: 'lm-quiz-question', tabIndex: -1 }, q.vraag),
+              ui('p', 'lm-subtle', null, ordered ? 'Zet wat eerst gebeurt bovenaan. Gebruik de pijltjes.'
+                : paired ? 'Kies een antwoord én de aanwijzing die erbij past. Je mag in je boek terugzoeken.'
+                : vocab ? 'Lees de zin. Wat vertelt die je over het woord?' : 'Denk terug aan het stukje dat je voorlas. Je mag in je boek terugzoeken.'),
+              vocab && ui('p', 'lm-quiz-context lm-break', null, q.context),
+              ordered ? eventOrder : answers(0, QUIZ_OPTIONS.map(opt => q[`optie${opt}`]), q.juisteOptie),
+              paired && ui('div', '', { role: 'group', 'aria-labelledby': 'lm-evidence-label' },
+                ui('h2', 'lm-label', { id: 'lm-evidence-label' }, 'Welke aanwijzing uit de tekst past bij je antwoord?'),
+                answers(1, q.aanwijzingen, q.juisteAanwijzing)),
+              (paired || ordered) && !answered && btn('Controleer mijn antwoord', () => handleAnswer(), 'soft', { disabled: !canCheck }),
+              ui('div', '', { 'aria-live': 'polite', 'aria-atomic': true },
+                !answered && firstTry && ui('div', 'lm-hint lm-break', null,
+                  h('strong', null, 'Nog niet helemaal. Hint: '), q.hint,
+                  ui('p', null, null, ordered ? 'Verander de volgorde en probeer nog één keer.' : paired ? 'Kijk opnieuw naar je antwoord en je aanwijzing. Je hebt nog één kans.' : 'Kies een ander antwoord. Je hebt nog één kans.'))),
+              final && ui('div', 'lm-hint lm-break', { id: 'lm-quiz-explanation', tabIndex: -1 },
+                  h('strong', null, final.isCorrect ? final.pogingen === 2 ? 'Gelukt met de hint! ' : 'Goed gezien! ' : 'Goed geprobeerd! '), q.uitleg,
+                  !final.isCorrect && (ordered ? h('div', null, ui('p', 'lm-label', null, 'De juiste volgorde:'),
+                    ui('ol', 'lm-order lm-order-solution', null, q.gebeurtenissen.map((event, i) => h('li', { key: i },
+                      ui('span', 'lm-order-number', { 'aria-hidden': true }, `${i + 1}`), h('span', null, event)))))
+                    : ui('p', null, null, h('strong', null, 'Het juiste antwoord: '), q[`optie${q.juisteOptie}`],
+                      paired && h(React.Fragment, null, h('br'), h('strong', null, 'De aanwijzing: '), q.aanwijzingen[QUIZ_OPTIONS.indexOf(q.juisteAanwijzing)])))),
+              vocab && answered && ui('div', 'lm-section', null,
+                wordSaved ? ui('p', 'lm-subtle', { role: 'status' }, `‘${q.woord}’ zit in je woordenschatkist. ${journalLocation}`)
+                  : btn(`Bewaar ‘${q.woord}’ in mijn woordenschatkist`, () => setWordMessage(saveJournalWord(q.woord, q[`optie${q.juisteOptie}`])), 'soft', { disabled: sessionBusy }),
+                wordMessage?.error && note(wordMessage.text, true)),
+              pageError,
+              ui('div', 'lm-actions', null,
+                currentQuestionIndex > 0 && btn('← Vorige', () => { setWordMessage(null); setCurrentQuestionIndex(i => i - 1); }, 'plain', { disabled: sessionBusy }),
+                btn(sessionBusy ? 'Even bewaren…' : lastQuestion ? 'Bewaar en ontvang je leesster ✦' : 'Volgende vraag →', () => {
+                  if (!answered) return;
+                  if (lastQuestion) return saveReading();
+                  setWordMessage(null);
+                  setCurrentQuestionIndex(i => Math.min(i + 1, quizData.length - 1));
+                }, 'primary', { disabled: !answered || sessionBusy }))));
+        };
 
         const done = () => {
           const prize = MILESTONES.find(m => m.count === count);
-          return block('section', 'lm-narrow', 'session-result', renderSteps(3),
+          return block('section', 'lm-narrow', 'session-result', renderSteps(4),
             ui('div', 'lm-card lm-center', null, ui('span', 'lm-result-gem', { 'aria-hidden': true }, '✦'), ui('p', 'lm-tag lm-kicker', null, '+1 leesster'),
               ui('h1', 'lm-display', null, 'Een ster voor jou!'),
               ui('p', 'lm-body-copy lm-break', null, `${plural(result.pagesRead, 'pagina', 'pagina’s')} gelezen in ‘${result.bookTitle}’. Je leessessie is bewaard.`),
-              result.maxScore > 0 && ui('p', 'lm-body-copy', null, `Quiz: ${result.score} van de ${result.maxScore} goed. Lekker geoefend!`),
+              result.maxScore > 0 ? ui('p', 'lm-body-copy', null, `Quiz: ${result.score} van de ${result.maxScore} goed. Lekker geoefend!`) :
+                ui('p', 'lm-body-copy', null, 'Zonder quiz bewaard. Je leesster telt gewoon mee.'),
+              result.deviceOnly && note(result.temporary ? 'Tijdelijk bewaard: alleen zolang dit venster open blijft.' : 'Alleen op dit apparaat bewaard, niet gesynchroniseerd.'),
               prize && ui('p', 'lm-hint', null, `Nieuwe sticker: ${prize.name}!`),
-              ui('div', 'lm-actions', null, btn('Bekijk mijn Leestuin →', () => navigate('garden')), btn('Naar mijn boekenplank', backShelf, 'plain'))));
+              ui('div', 'lm-actions', null, btn('Bekijk mijn Leestuin →', () => navigate('garden')), btn('Naar mijn boekenplank', backShelf, 'plain'))),
+            activeBook && wordChest(), activeBook && bookReview());
         };
 
         const parent = () => block('section', '', 'parent',
@@ -21345,7 +21758,7 @@ exports.version = "19.3.0";
               ui('h2', 'lm-section-title', null, 'Instellingen'),
               ui('div', 'lm-stack lm-section', null,
                 field('Leeftijd kind', { type: 'number', min: 1, max: 18, value: settings.age, onChange: e => setSettings({ ...settings, age: e.target.value }), disabled: isSyncing }),
-                ui('p', 'lm-subtle lm-small', null, quizAvailable ? 'Gemini maakt de quiz. Zonder quiz wordt je opname niet verstuurd.' : 'De quiz is niet beschikbaar voor dit account of apparaat. Lezen, opnemen en sterren verdienen kan gewoon.'),
+                ui('p', 'lm-subtle lm-small', null, quizAvailable ? 'De quiz over de opname is de standaard. Als de quiz niet kan worden gemaakt, kun je de sessie zonder quiz bewaren. Audio wordt alleen met toestemming verstuurd.' : quizServiceNote),
                 quizAvailable && quizConfig.groqAvailable && ui('label', 'lm-check', null,
                   h('input', { type: 'checkbox', checked: groqFallback, onChange: e => {
                     const checked = e.target.checked;
@@ -21360,15 +21773,27 @@ exports.version = "19.3.0";
               ui('div', 'lm-actions', null, user ? btn('Uitloggen', handleLogout, 'danger', { disabled: isSyncing }) : btn('Inloggen met een gezinsaccount', () => { setOfflineMode(false); setView('home'); }, 'plain'))),
             block('section', 'lm-card', 'parent-history',
               ui('h2', 'lm-section-title', null, 'Leesgeschiedenis'),
-              ui('p', 'lm-body-copy', null, 'Open een leessessie om de quizvragen en antwoorden te bekijken.'),
+              ui('p', 'lm-body-copy', null, 'Open een leessessie voor de vragen, antwoorden en uitleg.'),
               h(ProgressCharts, { sessions }),
               sessions.length ? h(React.Fragment, null,
                 ui('div', 'lm-list', null, [...sessions].reverse().map(s => ui('details', 'lm-details', { key: s.id, 'data-glean-id': `session-${s.id}` },
                   h('summary', null, s.bookTitle),
-                  ui('p', 'lm-subtle', null, `${s.date} · ${s.pageRange ? 'p. ' + s.pageRange : plural(s.pagesRead, 'pagina', 'pagina’s')} · ${s.maxScore > 0 ? `Quiz: ${s.score}/${s.maxScore}` : 'Zonder quiz'}`),
-                  s.questions?.length > 0 && h('ol', null, s.questions.map((question, i) => h('li', { key: i }, h('strong', null, question.vraag),
-                    ui('p', 'lm-subtle', null, `Gekozen: ${question.gekozenOptie || '–'}${question[`optie${question.gekozenOptie}`] ? ' · ' + question[`optie${question.gekozenOptie}`] : ''}`),
-                    !question.isCorrect && ui('p', 'lm-subtle', null, `Juist: ${question.juisteOptie} · ${question[`optie${question.juisteOptie}`] || ''}`)))),
+                  ui('p', 'lm-subtle', null, `${s.date} · ${s.pageRange ? 'p. ' + s.pageRange : plural(s.pagesRead, 'pagina', 'pagina’s')} · ${s.maxScore > 0 ? `Quiz: ${s.score}/${s.maxScore}` : hasLocalQuiz(s) ? 'Leesquiz afgerond' : 'Zonder quiz'}${s.deviceOnly ? ' · Alleen op dit apparaat' : ''}`),
+                  !hasLocalQuiz(s) && !fallbackToken(s) && s.questions?.length > 0 && h('ol', null, s.questions.map((question, i) => h('li', { key: i }, h('strong', null, question.vraag),
+                    question.type === 'volgorde' && Array.isArray(question.gebeurtenissen)
+                      ? h(React.Fragment, null,
+                        ui('p', 'lm-subtle', null, 'Gekozen volgorde: ' + (Array.isArray(question.gekozenVolgorde) ? question.gekozenVolgorde : []).map(id => question.gebeurtenissen[id]).join(' → ')),
+                        !question.isCorrect && ui('p', 'lm-subtle', null, 'Juiste volgorde: ' + question.gebeurtenissen.join(' → ')))
+                      : h(React.Fragment, null,
+                        ui('p', 'lm-subtle', null, `Gekozen: ${question.gekozenOptie || '–'}${question[`optie${question.gekozenOptie}`] ? ' · ' + question[`optie${question.gekozenOptie}`] : ''}`),
+                        !question.isCorrect && ui('p', 'lm-subtle', null, `Juist: ${question.juisteOptie} · ${question[`optie${question.juisteOptie}`] || ''}`),
+                        question.type === 'aanwijzing' && Array.isArray(question.aanwijzingen) && h(React.Fragment, null,
+                          ui('p', 'lm-subtle', null, 'Gekozen aanwijzing: ' + (question.aanwijzingen[QUIZ_OPTIONS.indexOf(question.gekozenAanwijzing)] || '–')),
+                          question.gekozenAanwijzing !== question.juisteAanwijzing && ui('p', 'lm-subtle', null,
+                            'Juiste aanwijzing: ' + (question.aanwijzingen[QUIZ_OPTIONS.indexOf(question.juisteAanwijzing)] || '–')))),
+                    question.type === 'woord' && question.context && ui('p', 'lm-subtle', null, `Context: ${question.context}`),
+                    question.pogingen === 2 && ui('p', 'lm-subtle', null, 'Hint gebruikt · 2 pogingen'),
+                    question.uitleg && ui('p', 'lm-subtle', null, question.uitleg)))),
                   btn('Sessie verwijderen', () => deleteSession(s.id), 'danger', { disabled: isSyncing })))),
                 ui('div', 'lm-actions', null, btn('Alle sessies verwijderen', deleteAllSessions, 'danger', { disabled: isSyncing })),
                 ui('p', 'lm-subtle lm-small', null, 'De Leestuin telt de bewaarde leessessies. Verwijderde sessies tellen niet meer mee.')) : ui('p', 'lm-body-copy', null, 'Nog geen leessessies bewaard.'))));
@@ -21390,8 +21815,8 @@ exports.version = "19.3.0";
                 ui('div', 'lm-actions', null, btn('Open ouderruimte', unlockParent), btn('Annuleren', beginParent, 'plain')))),
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
-              view === 'record' && activeBook && reading(), view === 'quiz' && q && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde.'),
+              view === 'record' && activeBook && reading(), view === 'quiz' && q && quizAnswer && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 

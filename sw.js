@@ -1,5 +1,5 @@
-const CACHE_NAME = 'leesmaatje-quiz-v9';
-const LEGACY_CACHES = ['leesmaatje-finale-v7', 'leesmaatje-quiz-v8'];
+const CACHE_NAME = 'leesmaatje-lezen-v15';
+const LEGACY_CACHES = ['leesmaatje-finale-v7', 'leesmaatje-quiz-v8', 'leesmaatje-quiz-v9', 'leesmaatje-lezen-v10', 'leesmaatje-lezen-v11', 'leesmaatje-lezen-v12', 'leesmaatje-lezen-v13', 'leesmaatje-lezen-v14'];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -16,7 +16,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(fetch(request).catch(async () => {
+  event.respondWith(fetch(request, request.mode === 'navigate' ? { cache: 'no-cache' } : undefined).catch(async () => {
     const cache = await caches.open(CACHE_NAME);
     return (await cache.match(request)) || (request.mode === 'navigate' && await cache.match('./index.html')) || Response.error();
   }));
