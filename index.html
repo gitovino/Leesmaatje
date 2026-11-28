@@ -94,10 +94,10 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 
 .lm-quiz-slide{position:relative;isolation:isolate;border:1px solid var(--artifact-line);border-radius:18px;margin-top:16px;padding:clamp(12px,4vw,20px);touch-action:pan-y pinch-zoom}
 .lm-quiz-slide .lm-options{margin:14px 0 8px}.lm-quiz-slide .lm-answer{width:100%;min-width:0}.lm-quiz-slide .lm-answer[aria-disabled=true]{cursor:default}
-.lm-quiz-slide .lm-answer.is-correct[aria-pressed=true]{background:var(--artifact-leaf);border-color:var(--artifact-green);color:var(--artifact-green-strong)}
-.lm-quiz-slide .lm-answer.is-wrong[aria-pressed=true]{background:var(--artifact-alert-bg);border-color:var(--artifact-alert);color:var(--artifact-alert)}
-.lm-quiz-check{margin-inline-start:auto;padding-inline:4px;font-size:1.2rem}.lm-quiz-mark{min-height:1.5em;font-weight:850;font-size:.95rem}.lm-quiz-mark.is-correct{color:var(--artifact-green-strong)}.lm-quiz-mark.is-wrong{color:var(--artifact-alert)}
-.lm-quiz-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center;gap:8px;margin-top:12px}.lm-quiz-nav button{padding:5px;font-size:1.4rem}
+.lm-quiz-slide .lm-answer.is-correct{background:var(--artifact-leaf);border-color:var(--artifact-green);color:var(--artifact-green-strong)}
+.lm-quiz-slide .lm-answer.is-wrong{background:var(--artifact-alert-bg);border-color:var(--artifact-alert);color:var(--artifact-alert)}
+.lm-quiz-reading-tip{margin-top:4px;color:var(--artifact-muted);font-size:.92rem}.lm-quiz-feedback:empty{min-height:1.2em}.lm-quiz-check{margin-inline-start:auto;padding-inline:4px;font-size:1.2rem}.lm-quiz-mark{min-height:1.5em;font-weight:850;font-size:.95rem}.lm-quiz-mark.is-correct{color:var(--artifact-green-strong)}.lm-quiz-mark.is-wrong{color:var(--artifact-alert)}
+.lm-quiz-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:center;gap:8px;margin-top:12px}.lm-quiz-nav button{padding:5px 8px;font-size:clamp(.8rem,3.8vw,1rem)}
 .lm-quiz-confetti,.lm-quiz-red-overlay{position:absolute;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden;z-index:1;display:none}
 @media (prefers-reduced-motion:no-preference){
   .lm-quiz-confetti,.lm-quiz-red-overlay{display:block}.lm-quiz-confetti i{position:absolute;top:50%;width:7px;height:10px;border-radius:2px;animation:lm-quiz-burst .48s ease-out both}.lm-quiz-confetti i:nth-child(3n){border-radius:50%}
@@ -20250,10 +20250,22 @@ exports.version = "19.3.0";
           onLoadedMetadata: measure, onDurationChange: measure, onError: onFailure });
       }
 
-      const newQuizProgress = () => ({ index: 0, answers: [null, null, null, null], animate: false });
+      const QUIZ_READING_TIPS = [
+        'Denk aan het hele stukje. Wat was het belangrijkste dat gebeurde?',
+        'Zoek in je boek de zin die over deze vraag gaat. Welk detail staat daar?',
+        'Lees de zinnen rond die gebeurtenis opnieuw. Wat gebeurde ervoor of waardoor kwam het?',
+        'Zoek een aanwijzing in de tekst. Welk antwoord past daar het best bij?',
+      ];
+      const newQuizProgress = () => ({ index: 0, answers: [null, null, null, null], firstMisses: [null, null, null, null], animate: false });
       const quizFinished = ({ answers }) => answers.every(answer => answer !== null);
-      function answerQuiz(progress, index, option) {
-        if (index !== progress.index || progress.answers[index] !== null || !Number.isInteger(option) || option < 0 || option > 2) return progress;
+      function answerQuiz(progress, index, option, correctIndex) {
+        if (index !== progress.index || progress.answers[index] !== null || option === progress.firstMisses[index] ||
+            !Number.isInteger(option) || option < 0 || option > 2) return progress;
+        if (option !== correctIndex && progress.firstMisses[index] === null) {
+          const firstMisses = [...progress.firstMisses];
+          firstMisses[index] = option;
+          return { ...progress, firstMisses, animate: true };
+        }
         const answers = [...progress.answers];
         answers[index] = option;
         return { ...progress, answers, animate: true };
@@ -20272,11 +20284,16 @@ exports.version = "19.3.0";
           backgroundColor: ['var(--artifact-green)', 'var(--artifact-lavender)', 'var(--artifact-sunset)', 'var(--artifact-honey)'][i % 4] };
       });
       function ReadingQuiz({ title, questions, progress, pending, error, onAnswer, onMove, onSave, onBack }) {
-        const { index, answers, animate } = progress;
+        const { index, answers, firstMisses, animate } = progress;
         const { question, label, options, correctIndex } = questions[index];
         const picked = answers[index];
+        const missed = firstMisses[index];
         const answered = picked !== null;
         const right = answered && picked === correctIndex;
+        const needsRetry = !answered && missed !== null;
+        const rightAnswerShown = answered && !right;
+        const feedback = right ? 'Goed gevonden!' : needsRetry ? 'Nog niet. Kijk even terug en probeer nog één keer.' :
+          rightAnswerShown ? `Het juiste antwoord is: ${options[correctIndex]}` : '';
         const finished = quizFinished(progress);
         const heading = useRef(null);
         const touch = useRef(null);
@@ -20304,26 +20321,35 @@ exports.version = "19.3.0";
         };
         return ui('div', 'lm-card lm-reading-quiz', null,
           ui('h1', 'lm-section-title', null, 'Vier leesvragen'),
-          ui('p', 'lm-body-copy lm-break', null, `Kies per vraag één antwoord over wat je voorlas uit ‘${title}’. Je mag terugkijken in je boek.`),
+          ui('p', 'lm-body-copy lm-break', null, `Denk aan wat je voorlas uit ‘${title}’. Je mag altijd terugkijken in je boek.`),
           ui('div', 'lm-quiz-slide', { key: index, onTouchStart: startSwipe, onTouchEnd: endSwipe, onTouchCancel: () => { touch.current = null; } },
             ui('p', 'lm-tag lm-kicker', null, `Vraag ${index + 1} van ${questions.length} · ${label}`),
             ui('h2', 'lm-section-title lm-break', { id: 'lm-quiz-question', ref: heading, tabIndex: -1 }, question),
             ui('div', 'lm-options', { role: 'group', 'aria-labelledby': 'lm-quiz-question' }, options.map((option, i) => {
-              const selected = picked === i;
-              return ui('button', `lm-answer${selected ? (right ? ' is-correct' : ' is-wrong') : ''}`, {
-                key: i, type: 'button', 'aria-pressed': selected, 'aria-disabled': answered || pending || undefined, tabIndex: answered && !selected ? -1 : undefined,
-                onClick: event => choose(i, event),
+              const selected = picked === i || missed === i;
+              const wrongOption = missed === i || (picked === i && !right);
+              const correctOption = answered && i === correctIndex;
+              const unavailable = answered || pending || missed === i;
+              return ui('button', `lm-answer${correctOption ? ' is-correct' : wrongOption ? ' is-wrong' : ''}`, {
+                key: i, type: 'button', 'aria-pressed': picked === i || (needsRetry && missed === i),
+                'aria-disabled': unavailable || undefined, tabIndex: unavailable && !selected && !correctOption ? -1 : undefined,
+                'aria-label': correctOption ? `${option} — juist antwoord` : wrongOption ? `${option} — fout gekozen antwoord` : undefined,
+                onClick: event => { if (!unavailable) choose(i, event); },
               }, h('strong', { 'aria-hidden': true }, 'ABC'[i]), ui('span', 'lm-break', null, option),
-                selected && ui('b', 'lm-quiz-check', { 'aria-hidden': true }, right ? '✓' : '×'));
+                (correctOption || wrongOption) && ui('b', 'lm-quiz-check', { 'aria-hidden': true }, correctOption ? '✓' : '×'));
             })),
-            ui('p', `lm-quiz-mark${answered ? (right ? ' is-correct' : ' is-wrong') : ''}`, { role: 'status' }, answered ? (right ? 'Goed gedaan!' : 'Niet juist.') : ''),
+            ui('div', 'lm-quiz-feedback', { role: 'status' },
+              feedback && ui('p', `lm-quiz-mark ${right ? 'is-correct' : 'is-wrong'}`, null, feedback),
+              needsRetry && ui('p', 'lm-quiz-reading-tip', null, QUIZ_READING_TIPS[index]),
+              rightAnswerShown && ui('p', 'lm-quiz-reading-tip', null, 'Zoek in je boek de zin of woorden die bij dit antwoord passen.'),
+              right && ui('p', 'lm-quiz-reading-tip', null, 'Kun je in je boek aanwijzen wat je op het goede spoor bracht?')),
             animate && right && ui('div', 'lm-quiz-confetti', { 'aria-hidden': true }, QUIZ_CONFETTI.map((style, i) => h('i', { key: i, style }))),
-            animate && answered && !right && ui('div', 'lm-quiz-red-overlay', { 'aria-hidden': true })),
+            animate && (needsRetry || rightAnswerShown) && ui('div', 'lm-quiz-red-overlay', { key: needsRetry ? 'first' : 'second', 'aria-hidden': true })),
           ui('nav', 'lm-quiz-nav', { 'aria-label': 'Blader door de leesvragen' },
-            btn('←', () => go(-1), 'plain', { 'aria-label': 'Vorige vraag', disabled: pending || !canGoBack }),
+            btn('← Vorige', () => go(-1), 'plain', { 'aria-label': 'Vorige vraag', disabled: pending || !canGoBack }),
             ui('span', 'lm-small lm-subtle', null, `${answers.filter(answer => answer !== null).length} van ${questions.length} beantwoord`),
-            btn('→', () => go(1), 'primary', { 'aria-label': 'Volgende vraag', disabled: pending || !canGoNext })),
-          finished && ui('p', 'lm-hint', null, 'Alle vragen beantwoord! Gebruik de pijltjes of veeg over de vraag om je antwoorden terug te kijken.'),
+            btn('Volgende →', () => go(1), 'primary', { 'aria-label': 'Volgende vraag', disabled: pending || !canGoNext })),
+          finished && ui('p', 'lm-hint', null, 'Goed gelezen! Kun je in één zin vertellen waar het stukje over ging? Met de pijltjes of door te vegen kun je je antwoorden terugkijken.'),
           error,
           ui('div', 'lm-actions', null,
             finished && btn(pending ? 'Even bewaren…' : 'Bewaar mijn leessessie ✦', onSave, 'primary', { disabled: pending }),
@@ -22066,7 +22092,7 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15.12'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.13'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -22367,7 +22393,7 @@ exports.version = "19.3.0";
 
         const quiz = () => block('section', 'lm-narrow', 'quiz', renderSteps(3),
           h(ReadingQuiz, { title: activeBook.title, questions: readingQuestions, progress: quizProgress, pending: sessionBusy, error: pageError,
-            onAnswer: (question, option) => setQuizProgress(prev => answerQuiz(prev, question, option)),
+            onAnswer: (question, option) => setQuizProgress(prev => answerQuiz(prev, question, option, readingQuestions[question].correctIndex)),
             onMove: (question, step) => setQuizProgress(prev => moveQuiz(prev, question, step)),
             onSave: () => saveReading(),
             onBack: () => { setQuizProgress(prev => ({ ...prev, animate: false })); setReadingError(''); setView('record'); } }));
@@ -22447,7 +22473,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && activeBook && readingQuestionsOpen && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.12')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.13')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
