@@ -96,7 +96,7 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 .lm-quiz-slide .lm-options{margin:14px 0 8px}.lm-quiz-slide .lm-answer{width:100%;min-width:0}.lm-quiz-slide .lm-answer[aria-disabled=true]{cursor:default}
 .lm-quiz-slide .lm-answer.is-correct{background:var(--artifact-leaf);border-color:var(--artifact-green);color:var(--artifact-green-strong)}
 .lm-quiz-slide .lm-answer.is-wrong{background:var(--artifact-alert-bg);border-color:var(--artifact-alert);color:var(--artifact-alert)}
-.lm-quiz-reading-tip{margin-top:4px;color:var(--artifact-muted);font-size:.92rem}.lm-quiz-feedback:empty{min-height:1.2em}.lm-quiz-check{margin-inline-start:auto;padding-inline:4px;font-size:1.2rem}.lm-quiz-mark{min-height:1.5em;font-weight:850;font-size:.95rem}.lm-quiz-mark.is-correct{color:var(--artifact-green-strong)}.lm-quiz-mark.is-wrong{color:var(--artifact-alert)}
+.lm-quiz-excerpts{list-style-type:upper-alpha;padding-inline-start:1.75rem;margin:.75rem 0}.lm-quiz-excerpts li{padding-block:.25rem}.lm-quiz-reading-tip{margin-top:4px;color:var(--artifact-muted);font-size:.92rem}.lm-quiz-feedback:empty{min-height:1.2em}.lm-quiz-check{margin-inline-start:auto;padding-inline:4px;font-size:1.2rem}.lm-quiz-mark{min-height:1.5em;font-weight:850;font-size:.95rem}.lm-quiz-mark.is-correct{color:var(--artifact-green-strong)}.lm-quiz-mark.is-wrong{color:var(--artifact-alert)}
 .lm-quiz-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:center;gap:8px;margin-top:12px}.lm-quiz-nav button{padding:5px 8px;font-size:clamp(.8rem,3.8vw,1rem)}
 .lm-quiz-confetti,.lm-quiz-red-overlay{position:absolute;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden;z-index:1;display:none}
 @media (prefers-reduced-motion:no-preference){
@@ -20153,87 +20153,58 @@ exports.version = "19.3.0";
         }
         return { parts, incomplete };
       }
-      const GROQ_QUIZ_MODE = 'groq-four-choice-v1';
-      const GROQ_PARENT_CODE_PATTERN = '[A-Za-z0-9_\\-]{16,96}';
-      const GROQ_QUIZ_URL = `${SUPABASE_URL}/functions/v1/leesmaatje-quiz`;
-      const MAX_QUIZ_BYTES = 24 * 1024 * 1024;
-      const QUIZ_EXTENSIONS = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/m4a': 'm4a', 'audio/x-m4a': 'm4a',
-        'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3' };
-      function quizAudioForm(recording) {
-        const valid = parts => parts.filter(item => item.blob.size >= 300);
-        const primary = valid(recording.parts);
-        const original = valid(recording.quizParts || []);
-        if (!primary.length && !original.length) throw new Error('audio_too_short');
-        const size = parts => parts.reduce((total, item) => total + item.blob.size, 0);
-        const supported = parts => parts.length && parts.every(item => Object.hasOwn(QUIZ_EXTENSIONS, item.blob.type.split(';')[0]));
-        const usable = parts => supported(parts) && parts.length <= 12 && size(parts) <= MAX_QUIZ_BYTES;
-        // The player can merge pause fragments into a larger WAV. Prefer all original compressed fragments
-        // when they are smaller; send a single merged file for sessions with many pause fragments.
-        const useOriginal = usable(original) && (!usable(primary) || size(original) * 2 < size(primary));
-        const parts = useOriginal ? original : primary;
-        if (!supported(parts)) throw new Error('audio_format');
-        if (parts.length > 12) throw new Error('too_many_parts');
-        if (size(parts) > MAX_QUIZ_BYTES) throw new Error('audio_too_large');
-        const form = new FormData();
-        parts.forEach(({ blob }, i) => {
-          const mime = blob.type.split(';')[0];
-          form.append('audio', blob.type === mime ? blob : blob.slice(0, blob.size, mime), `fragment-${i + 1}.${QUIZ_EXTENSIONS[mime]}`);
+      const localQuizMessage = code => ({
+        too_short: 'Deze opname is te kort voor vragen over begin, midden en einde. Je kunt je leesster wel bewaren.',
+        too_long: 'Deze opname duurt langer dan de tablet lokaal kan verwerken. Je kunt je leesster wel bewaren.',
+        incomplete: 'Een deel van de opname ontbreekt. Daarom maakt LeesMaatje geen quiz over het hele stukje.',
+        audio_format: 'De tablet kon de hele opname niet openen. Je kunt zonder quiz bewaren.',
+        unclear_0: 'Ik kon het begin niet duidelijk genoeg verstaan. Je kunt zonder quiz bewaren.',
+        unclear_1: 'Ik kon het midden niet duidelijk genoeg verstaan. Je kunt zonder quiz bewaren.',
+        unclear_2: 'Ik kon het einde niet duidelijk genoeg verstaan. Je kunt zonder quiz bewaren.',
+        model_unavailable: 'Het lokale spraakmodel kon niet starten of verwerken. Open LeesMaatje in een recente Chrome en gebruik wifi voor de eerste download. Bewaren zonder quiz kan wel.',
+        timeout: 'De tablet had te lang nodig. Je kunt zonder quiz bewaren.',
+      }[code] || 'De tablet kon geen vragen maken. Je kunt zonder quiz bewaren.');
+      async function fullQuizPcm(recording, signal) {
+        if (recording.incomplete) throw Error('incomplete');
+        const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!Offline || !recording.parts.length) throw Error('audio_format');
+        const expected = recording.activeMs / 1000;
+        if (expected > 30 * 60) throw Error('too_long');
+        const pcm = new Float32Array(Math.ceil((expected + 8) * RECORDING_RATE));
+        const decoder = new Offline(1, 1, RECORDING_RATE);
+        let at = 0;
+        for (const {blob} of recording.parts) {
+          signal.throwIfAborted();
+          const audio = await decoder.decodeAudioData(await blob.arrayBuffer()).catch(() => { throw Error('audio_format'); });
+          signal.throwIfAborted();
+          if (!audio.length || !audio.numberOfChannels || audio.sampleRate !== RECORDING_RATE || at + audio.length > pcm.length) throw Error('audio_format');
+          for (let c = 0; c < audio.numberOfChannels; c++) {
+            const samples = audio.getChannelData(c);
+            if (audio.numberOfChannels === 1) pcm.set(samples, at);
+            else for (let i=0; i<samples.length; i++) pcm[at+i] += samples[i]/audio.numberOfChannels;
+          }
+          at += audio.length;
+        }
+        if (at / RECORDING_RATE < expected - 4) throw Error('incomplete');
+        return pcm.subarray(0,at);
+      }
+      function localQuizWorker(pcm, signal, onProgress) {
+        return new Promise((resolve,reject) => {
+          if (signal.aborted) { reject(signal.reason); return; }
+          const worker = new Worker(new URL('./local-quiz.js', window.location.href), {type:'module'});
+          const stop = () => finish(reject, signal.reason);
+          function finish(fn, value) { signal.removeEventListener('abort',stop); worker.terminate(); fn(value); }
+          signal.addEventListener('abort',stop,{once:true});
+          worker.onerror = event => { event.preventDefault(); finish(reject,Error('model_unavailable')); };
+          worker.onmessageerror = () => finish(reject,Error('model_unavailable'));
+          worker.onmessage = ({data}) => {
+            if (data?.type === 'progress') onProgress(data.done,data.total);
+            else if (data?.type === 'done' && data.questions?.length === 4) finish(resolve,data.questions);
+            else finish(reject,Error(data?.code || 'model_unavailable'));
+          };
+          try { worker.postMessage({pcm},[pcm.buffer]); } catch (_) { finish(reject,Error('model_unavailable')); }
         });
-        return form;
       }
-      async function withGroqDeadline(signal, ms, run) {
-        const controller = new AbortController();
-        const cancel = () => controller.abort();
-        if (signal.aborted) cancel();
-        signal.addEventListener('abort', cancel, { once: true });
-        let timedOut = false;
-        const timer = setTimeout(() => { timedOut = true; cancel(); }, ms);
-        try { return await run(controller.signal); }
-        catch (error) { if (timedOut) throw new DOMException('Time-out', 'TimeoutError'); throw error; }
-        finally { clearTimeout(timer); signal.removeEventListener('abort', cancel); }
-      }
-      async function callGroqQuiz(userId, method, signal, body) {
-        if (!supabaseClient || !userId) throw new Error('sign_in');
-        const { data: { session } = {} } = await supabaseClient.auth.getSession();
-        if (!session?.access_token || session.user?.id !== userId) throw new Error('sign_in');
-        const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}`, 'X-LeesMaatje-Quiz': GROQ_QUIZ_MODE };
-        if (method === 'PUT') headers['Content-Type'] = 'application/json';
-        const response = await fetch(GROQ_QUIZ_URL, { method, signal, cache: 'no-store', redirect: 'error', headers,
-          ...(method === 'GET' ? {} : { body: method === 'PUT' ? JSON.stringify(body) : body }) });
-        const result = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(result?.code || ({ 401: 'sign_in', 403: 'not_allowed', 404: 'not_configured', 429: 'groq_busy', 504: 'quiz_timeout' }[response.status] || 'quiz_unavailable'));
-        if (result?.mode !== GROQ_QUIZ_MODE) throw new Error('quiz_version');
-        if (method !== 'POST' && (typeof result.enabled !== 'boolean' || !['unset', 'allowed', 'revoked'].includes(result.consent))) throw new Error('consent_unavailable');
-        return result;
-      }
-      async function requestGroqQuestions(userId, body, signal) {
-        const { questions } = await callGroqQuiz(userId, 'POST', signal, body);
-        if (!Array.isArray(questions) || questions.length !== 4 || questions.some(q => typeof q?.label !== 'string' || typeof q?.question !== 'string' || !q.question.endsWith('?') ||
-            !Array.isArray(q.options) || q.options.length !== 3 || q.options.some(option => typeof option !== 'string' || !option.trim() || option.length > 150) ||
-            new Set(q.options.map(option => option.trim().toLocaleLowerCase('nl'))).size !== 3 || !Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 2) ||
-            new Set(questions.map(q => q.question)).size !== 4) throw new Error('quiz_unavailable');
-        return questions;
-      }
-      const recordingQuizMessage = code => ({
-        sign_in: 'Log in met je gezinsaccount om leesvragen uit je opname te maken.',
-        not_allowed: 'Dit gezinsaccount heeft nog geen toegang tot de Groq-quiz.',
-        not_configured: 'De Groq-quiz is nog niet ingesteld in Supabase.',
-        quiz_version: 'De bijgewerkte Groq-functie staat nog niet online. Er is geen opname naar de oude quiz gestuurd.',
-        quiz_disabled: 'De Groq-quiz staat nog uit in Supabase.',
-        consent_required: 'Een ouder of voogd moet eerst akkoord gaan voor het gezinsaccount. Er wordt nog geen nieuwe opname naar Groq gestuurd.',
-        consent_revoked: 'Groq-leesvragen staan uit voor het gezinsaccount. Bewaar zonder quiz of vraag een ouder om bij ‘Voor ouders’ te kijken.',
-        consent_unavailable: 'De gezinskeuze kon niet worden gecontroleerd of opgeslagen. Probeer opnieuw of bewaar zonder quiz.',
-        parent_code_not_configured: 'De aparte Groq-oudercode is nog niet ingesteld in Supabase.',
-        parent_code_wrong: 'De Groq-oudercode klopt niet. Dit is niet de gewone ouder-PIN.',
-        consent_input: 'De wijziging kon niet worden opgeslagen. Controleer de oudercode en probeer opnieuw.',
-        audio_too_short: 'De opname is te kort. Lees een paar zinnen voor en probeer opnieuw.',
-        audio_too_large: 'De opname is te groot voor de quiz. Probeer een korter fragment.',
-        too_many_parts: 'Deze opname bestaat uit te veel losse fragmenten. Probeer een opname met minder pauzes.',
-        audio_format: 'Groq kon de opname niet lezen. Neem opnieuw op of bewaar zonder quiz.',
-        not_enough_reading: 'Er was te weinig verstaanbare tekst voor vier vragen. Lees een paar zinnen duidelijk voor, of bewaar zonder quiz.',
-        groq_busy: 'Groq kan nu geen nieuwe quiz maken. Probeer het zo meteen opnieuw.',
-        quiz_timeout: 'Het maken van vragen duurde te lang. Probeer opnieuw of bewaar zonder quiz.',
-      }[code] || 'Leesvragen maken lukte niet. Controleer je verbinding en probeer opnieuw, of bewaar zonder quiz.');
       function RecordingPlayer({ blob, label, onDuration, onFailure }) {
         const [url, setUrl] = useState(null);
         useEffect(() => {
@@ -20285,7 +20256,7 @@ exports.version = "19.3.0";
       });
       function ReadingQuiz({ title, questions, progress, pending, error, onAnswer, onMove, onSave, onBack }) {
         const { index, answers, firstMisses, animate } = progress;
-        const { question, label, options, correctIndex } = questions[index];
+        const { question, label, options, correctIndex, hint, excerpts } = questions[index];
         const picked = answers[index];
         const missed = firstMisses[index];
         const answered = picked !== null;
@@ -20325,6 +20296,7 @@ exports.version = "19.3.0";
           ui('div', 'lm-quiz-slide', { key: index, onTouchStart: startSwipe, onTouchEnd: endSwipe, onTouchCancel: () => { touch.current = null; } },
             ui('p', 'lm-tag lm-kicker', null, `Vraag ${index + 1} van ${questions.length} · ${label}`),
             ui('h2', 'lm-section-title lm-break', { id: 'lm-quiz-question', ref: heading, tabIndex: -1 }, question),
+            excerpts && ui('ol', 'lm-quiz-excerpts', {type:'A'}, excerpts.map((line,i) => ui('li', 'lm-break', {key:i}, line))),
             ui('div', 'lm-options', { role: 'group', 'aria-labelledby': 'lm-quiz-question' }, options.map((option, i) => {
               const selected = picked === i || missed === i;
               const wrongOption = missed === i || (picked === i && !right);
@@ -20340,8 +20312,8 @@ exports.version = "19.3.0";
             })),
             ui('div', 'lm-quiz-feedback', { role: 'status' },
               feedback && ui('p', `lm-quiz-mark ${right ? 'is-correct' : 'is-wrong'}`, null, feedback),
-              needsRetry && ui('p', 'lm-quiz-reading-tip', null, QUIZ_READING_TIPS[index]),
-              rightAnswerShown && ui('p', 'lm-quiz-reading-tip', null, 'Zoek in je boek de zin of woorden die bij dit antwoord passen.'),
+              needsRetry && ui('p', 'lm-quiz-reading-tip', null, hint || QUIZ_READING_TIPS[index]),
+              rightAnswerShown && ui('p', 'lm-quiz-reading-tip', null, hint || 'Zoek in je boek de zin of woorden die bij dit antwoord passen.'),
               right && ui('p', 'lm-quiz-reading-tip', null, 'Kun je in je boek aanwijzen wat je op het goede spoor bracht?')),
             animate && right && ui('div', 'lm-quiz-confetti', { 'aria-hidden': true }, QUIZ_CONFETTI.map((style, i) => h('i', { key: i, style }))),
             animate && (needsRetry || rightAnswerShown) && ui('div', 'lm-quiz-red-overlay', { key: needsRetry ? 'first' : 'second', 'aria-hidden': true })),
@@ -20354,64 +20326,6 @@ exports.version = "19.3.0";
           ui('div', 'lm-actions', null,
             finished && btn(pending ? 'Even bewaren…' : 'Bewaar mijn leessessie ✦', onSave, 'primary', { disabled: pending }),
             btn('← Terug naar pagina’s en opname', onBack, 'plain', { disabled: pending })));
-      }
-
-      const GROQ_DISCLOSURE_TEXT = 'Bij ‘Maak 4 leesvragen’ stuurt LeesMaatje de opname via Supabase naar Groq. Groq zet ze om in tekst en gebruikt die tekst om vier leesvragen te maken. LeesMaatje bewaart de opname, het transcript en de antwoorden niet in de leesgeschiedenis. Wat Groq bewaart, hangt af van de voorwaarden en instellingen van dit Groq-project. Je kunt je keuze altijd wijzigen bij ‘Voor ouders’. Zonder quiz wordt geen opname verstuurd.';
-      function GroqConsentForm({ userId, allow, onSaved, onCancel }) {
-        const [code, setCode] = useState('');
-        const [pending, setPending] = useState(false);
-        const [failure, setFailure] = useState('');
-        const job = useRef(null);
-        useEffect(() => () => { const active = job.current; job.current = null; active?.abort(); }, []);
-        const submit = async e => {
-          e.preventDefault();
-          if (job.current) return;
-          const controller = new AbortController();
-          job.current = controller;
-          setPending(true); setFailure(''); setCode('');
-          try {
-            const result = await withGroqDeadline(controller.signal, 16000, signal => callGroqQuiz(userId, 'PUT', signal, { allow, code }));
-            if (job.current === controller) onSaved(result);
-          } catch (error) {
-            if (job.current === controller) setFailure(error?.name === 'TimeoutError' ? recordingQuizMessage('consent_unavailable') : recordingQuizMessage(error?.message));
-          } finally {
-            if (job.current === controller) { job.current = null; setPending(false); }
-          }
-        };
-        return ui('form', 'lm-stack', { onSubmit: submit, 'aria-label': allow ? 'Akkoord voor Groq-leesvragen' : 'Groq-leesvragen uitzetten' },
-          ui('p', 'lm-subtle lm-small', null, allow ? GROQ_DISCLOSURE_TEXT : 'Uitzetten geldt voor alle toestellen met dit gezinsaccount. Bewaren zonder quiz blijft werken.'),
-          field('Aparte Groq-oudercode (niet de ouder-PIN)', { type: 'password', autoComplete: 'off', autoCapitalize: 'none', spellCheck: false, value: code,
-            onChange: e => setCode(e.target.value), required: true, minLength: 16, maxLength: 96, pattern: GROQ_PARENT_CODE_PATTERN, disabled: pending }),
-          failure && note(failure, true),
-          ui('div', 'lm-actions', null,
-            btn(pending ? 'Bezig…' : allow ? 'Ik ben ouder of voogd en ga akkoord' : 'Zet uit op alle toestellen', undefined, allow ? 'primary' : 'soft', { type: 'submit', disabled: pending }),
-            btn('Annuleren', onCancel, 'plain', { disabled: pending })));
-      }
-      function GroqFamilySettings({ userId }) {
-        const [status, setStatus] = useState(null);
-        const [failure, setFailure] = useState('');
-        const [action, setAction] = useState(null);
-        const [reload, setReload] = useState(0);
-        useEffect(() => {
-          const controller = new AbortController();
-          setStatus(null); setFailure('');
-          withGroqDeadline(controller.signal, 12000, signal => callGroqQuiz(userId, 'GET', signal))
-            .then(result => { if (!controller.signal.aborted) setStatus(result); })
-            .catch(error => { if (!controller.signal.aborted) setFailure(error?.name === 'TimeoutError' ? recordingQuizMessage('consent_unavailable') : recordingQuizMessage(error?.message)); });
-          return () => controller.abort();
-        }, [userId, reload]);
-        return ui('section', 'lm-stack', { 'aria-label': 'Groq-leesvragen voor het gezin' },
-          h('strong', null, 'Groq-leesvragen voor het gezin'),
-          ui('p', 'lm-subtle lm-small', { role: 'status' }, status ?
-            (status.consent === 'allowed' ? 'Toegestaan op alle toestellen met dit gezinsaccount.' : 'Uit op alle toestellen met dit gezinsaccount.') +
-              (status.enabled ? '' : ' De quizdienst staat momenteel uit in Supabase.') : failure ? 'Gezinskeuze niet beschikbaar.' : 'Gezinskeuze ophalen…'),
-          failure && note(failure, true),
-          action ? h(GroqConsentForm, { userId, allow: action === 'allow', onCancel: () => setAction(null),
-            onSaved: result => { setStatus(result); setAction(null); } }) :
-          ui('div', 'lm-actions', null,
-            status?.consent === 'allowed' ? btn('Groq-leesvragen uitzetten', () => setAction('revoke'), 'soft') :
-              status?.enabled && btn('Groq-leesvragen toestaan', () => setAction('allow'), 'soft'),
-            (status || failure) && btn('Vernieuwen', () => setReload(value => value + 1), 'plain')));
       }
 
       function cleanSettings(value) {
@@ -21182,8 +21096,7 @@ exports.version = "19.3.0";
         const clearReadingQuiz = () => { setReadingQuestions([]); setQuizProgress(newQuizProgress()); };
         const [quizStatus, setQuizStatus] = useState('');
         const quizJob = useRef(null);
-        const [quizConsentRequest, setQuizConsentRequest] = useState(null);
-        const [groqReadyNotice, setGroqReadyNotice] = useState(false);
+
 
         const [addTab, setAddTab] = useState('search');
         const [isScanning, setIsScanning] = useState(false);
@@ -21390,45 +21303,35 @@ exports.version = "19.3.0";
           setQuizStatus('');
           setReadingError(message);
         };
-        const openReadingQuestions = async () => {
-          if (quizJob.current || busy || finishLock.current || view !== 'record' || readingStep !== 'pages' ||
-              !recording.parts.length || !validatePages()) return;
-          if (readingQuestionsOpen) { setView('quiz'); return; }
-          if (!onlineUserId) { setReadingError(recordingQuizMessage('sign_in')); return; }
-          if (quizConsentRequest === onlineUserId) return;
-          if (navigator.onLine === false) { setReadingError('Voor leesvragen uit je opname heb je internet nodig.'); return; }
+        const prepareLocalQuestions = async audio => {
+          if (quizJob.current || !audio.parts.length) return;
           const job = new AbortController();
           quizJob.current = job;
-          const ownsJob = () => quizJob.current === job && !job.signal.aborted;
-          const isCurrent = () => ownsJob() && wordAccount.current === onlineUserId;
-          setGroqReadyNotice(false);
-          setQuizStatus('Gezinskeuze controleren…');
-          const deadline = setTimeout(() => { if (isCurrent()) cancelReadingQuestions(recordingQuizMessage('quiz_timeout')); }, 115000);
+          const owns = () => quizJob.current === job && !job.signal.aborted;
+          setReadingError(''); setQuizStatus('Hele opname klaarzetten…');
+          const deadline = setTimeout(() => { if (owns()) cancelReadingQuestions(localQuizMessage('timeout')); }, 12 * 60 * 1000);
           try {
-            const status = await withGroqDeadline(job.signal, 12000, signal => callGroqQuiz(onlineUserId, 'GET', signal));
-            if (!isCurrent()) return;
-            if (!status.enabled) throw new Error('quiz_disabled');
-            if (status.consent === 'revoked') throw new Error('consent_revoked');
-            if (status.consent === 'unset') { setQuizConsentRequest(onlineUserId); return; }
-            const body = quizAudioForm(recording);
-            setQuizStatus('Opname laten omzetten en vier vragen maken…');
-            const questions = await requestGroqQuestions(onlineUserId, body, job.signal);
-            if (!isCurrent()) return;
-            setReadingQuestions(questions);
-            setQuizProgress(newQuizProgress());
-            setView('quiz');
+            const pcm = await fullQuizPcm(audio,job.signal);
+            if (!owns()) return;
+            if (pcm.length < RECORDING_RATE*25) throw Error('too_short');
+            setQuizStatus('Spraakmodel starten… De eerste keer wordt het gedownload.');
+            const questions = await localQuizWorker(pcm,job.signal,(done,total) => {
+              if (owns()) setQuizStatus(`Hele opname verwerken op deze tablet · ${done} van ${total} delen klaar`);
+            });
+            if (!owns()) return;
+            setReadingQuestions(questions); setQuizProgress(newQuizProgress());
           } catch (error) {
-            if (isCurrent()) setReadingError(recordingQuizMessage(error?.name === 'TimeoutError' ? 'quiz_timeout' : error?.message));
+            if (owns()) setReadingError(localQuizMessage(error?.message));
           } finally {
             clearTimeout(deadline);
-            if (ownsJob()) { quizJob.current = null; setQuizStatus(''); }
+            if (owns()) { quizJob.current = null; setQuizStatus(''); }
           }
         };
+        const openReadingQuestions = () => {
+          if (quizJob.current || busy || finishLock.current || view !== 'record' || readingStep !== 'pages' || !validatePages()) return;
+          if (readingQuestionsOpen) setView('quiz');
+        };
         const [readingStep, setReadingStep] = useState('read');
-        useEffect(() => {
-          if (view !== 'record' || readingStep !== 'pages' || !recording.parts.length || quizConsentRequest !== onlineUserId) setQuizConsentRequest(null);
-        }, [view, readingStep, recording, quizConsentRequest, onlineUserId]);
-        useEffect(() => { setGroqReadyNotice(false); }, [view, readingStep, recording, onlineUserId]);
         useEffect(() => {
           if (quizJob.current) cancelReadingQuestions();
         }, [onlineUserId]);
@@ -21846,8 +21749,10 @@ exports.version = "19.3.0";
           if (!disposeCapture(capture)) return;
           const audio = result || rawRecording(capture.segments);
           setCapturePhase('idle');
-          setRecording({ ...audio, quizParts: rawRecording(capture.segments).parts });
+          const ready = { ...audio, activeMs: capture.activeMs };
+          setRecording(ready);
           showPages();
+          void prepareLocalQuestions(ready);
         };
         const closeAudioSegment = (capture, next, interrupted = false) => {
           freezeCaptureClock(capture);
@@ -22070,13 +21975,13 @@ exports.version = "19.3.0";
         });
 
         useEffect(() => {
-          const onReadingPage = view === 'record' && readingStep === 'read' && keepScreenAwake && !showPin;
+          const onReadingPage = view === 'record' && (readingStep === 'read' || Boolean(quizStatus)) && keepScreenAwake && !showPin;
           const onVisible = () => { if (onReadingPage && document.visibilityState === 'visible') acquireWakeLock(); };
           if (!onReadingPage) return;
           onVisible();
           document.addEventListener('visibilitychange', onVisible);
           return () => { document.removeEventListener('visibilitychange', onVisible); releaseWakeLock(); };
-        }, [view, readingStep, keepScreenAwake, showPin]);
+        }, [view, readingStep, keepScreenAwake, showPin, quizStatus !== '']);
         if (authLoading) return ui('main', 'lm-signin', null, ui('p', '', { role: 'status' }, 'LeesMaatje wordt geladen…'));
         if (!user && !offlineMode) return ui('main', 'lm-signin', null, ui('div', 'lm-signgrid', null,
           block('section', 'lm-hero lm-signfront', 'welcome',
@@ -22092,7 +21997,7 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15.13'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.14'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -22352,7 +22257,7 @@ exports.version = "19.3.0";
               timerActive && h(React.Fragment, null,
                 ui('p', 'lm-timer', { role: 'timer', 'aria-label': `${timerFinished ? 'Extra leestijd' : 'Resterende tijd'}: ${timerDisplay}` }, timerDisplay),
                 timerFinished ? note('15 minuten voorbij. Lees gerust verder.') : ui('p', 'lm-body-copy lm-subtle', null, 'Na 15 minuten hoor je een signaal. Je hoeft dan niet te stoppen.')),
-              ui('p', 'lm-subtle lm-small', { role: 'status' }, openingMic ? 'Wachten op toestemming voor de microfoon.' : closingMic ? 'De opname wordt afgerond.' : capturePhase === 'pausing' ? 'Pauzeren: het fragment wordt bewaard.' : capturePhase === 'resuming' ? 'Het volgende fragment start.' : capturePaused ? 'Gepauzeerd. De timer en de opname staan stil.' : capturing ? 'Opname en timer lopen.' : 'Lees hardop. De timer en de opname starten samen. LeesMaatje verstuurt de opname alleen als je later op ‘Maak 4 leesvragen’ tikt en een ouder dit heeft toegestaan.'),
+              ui('p', 'lm-subtle lm-small', { role: 'status' }, openingMic ? 'Wachten op toestemming voor de microfoon.' : closingMic ? 'De opname wordt afgerond.' : capturePhase === 'pausing' ? 'Pauzeren: het fragment wordt bewaard.' : capturePhase === 'resuming' ? 'Het volgende fragment start.' : capturePaused ? 'Gepauzeerd. De timer en de opname staan stil.' : capturing ? 'Opname en timer lopen.' : 'Lees hardop. De timer en de opname starten samen. LeesMaatje verwerkt de hele opname op deze tablet. Je stem wordt niet verstuurd.'),
               capturePhase === 'recording' && ui('p', 'lm-subtle lm-small', null, 'Een woord bewaren? Tik eerst op Pauzeren.'),
               pageError,
               ui('div', 'lm-actions', null,
@@ -22369,24 +22274,20 @@ exports.version = "19.3.0";
             capturePhase === 'idle' && bookReview()) :
           block('section', 'lm-card', 'reading-pages',
             ui('h2', 'lm-section-title', { id: 'lm-pages-title', tabIndex: -1 }, 'Wat heb je gelezen?'),
-            ui('p', 'lm-body-copy', null, 'Vul de eerste en laatste pagina in. Daarna kun je vier vragen laten maken over wat je voorlas of meteen bewaren.'),
+            ui('p', 'lm-body-copy', null, 'Vul de eerste en laatste pagina in terwijl de tablet vragen maakt over wat je voorlas.'),
             ui('div', 'lm-pages', null,
-              field('Eerste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.start, onChange: e => setPages({ ...pages, start: e.target.value }), disabled: sessionBusy || Boolean(quizStatus) }),
-              field('Laatste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.end, onChange: e => setPages({ ...pages, end: e.target.value }), disabled: sessionBusy || Boolean(quizStatus) })),
+              field('Eerste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.start, onChange: e => setPages({ ...pages, start: e.target.value }), disabled: sessionBusy }),
+              field('Laatste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.end, onChange: e => setPages({ ...pages, end: e.target.value }), disabled: sessionBusy })),
             elapsed > 0 && ui('p', 'lm-subtle', null, `Leestijd zonder pauzes · ${formatTime(elapsed)}`),
             recordingPreview(),
             pageError,
             !recording.parts.length && note('Er is geen opname om vragen over te maken. Neem opnieuw op of bewaar je leessessie zonder quiz.'),
             recording.incomplete && recording.parts.length > 0 && note('Een deel van de opname ontbreekt of de opname is onderbroken.', true),
-            recording.parts.length > 0 && !readingQuestionsOpen && ui('p', 'lm-subtle lm-small', null, '‘Maak 4 leesvragen’ stuurt je opname naar Groq. ‘Bewaar zonder quiz’ verstuurt niets voor de quiz.'),
             quizStatus && ui('p', 'lm-hint', { role: 'status' }, quizStatus),
-            onlineUserId && quizConsentRequest === onlineUserId && ui('div', 'lm-stack lm-section', null,
-              h('strong', null, 'Eerst akkoord van een ouder of voogd'),
-              h(GroqConsentForm, { key: onlineUserId, userId: onlineUserId, allow: true, onCancel: () => setQuizConsentRequest(null),
-                onSaved: () => { setQuizConsentRequest(null); setReadingError(''); setGroqReadyNotice(true); } })),
-            groqReadyNotice && note('Gezinskeuze bewaard. Tik op ‘Maak 4 leesvragen’ als je deze opname wilt versturen.'),
+            readingQuestionsOpen && ui('p', 'lm-hint', { role: 'status' }, 'Je vier leesvragen zijn klaar.'),
             ui('div', 'lm-actions', null,
-              recording.parts.length > 0 && !(onlineUserId && quizConsentRequest === onlineUserId) && btn(quizStatus ? 'Leesvragen maken…' : readingQuestionsOpen ? 'Terug naar de leesvragen' : 'Maak 4 leesvragen', openReadingQuestions, 'primary', { disabled: sessionBusy || Boolean(quizStatus) }),
+              readingQuestionsOpen && btn('Naar mijn leesvragen →', openReadingQuestions, 'primary', { disabled: sessionBusy }),
+              !readingQuestionsOpen && !quizStatus && recording.parts.length > 0 && !recording.incomplete && btn('Probeer vragen opnieuw', () => void prepareLocalQuestions(recording), 'plain', { disabled: sessionBusy }),
               quizStatus && btn('Niet meer wachten', () => cancelReadingQuestions(), 'plain'),
               btn('Opnieuw opnemen', restartRecording, 'plain', { disabled: sessionBusy || Boolean(quizStatus) }),
               btn(sessionBusy ? 'Even bewaren…' : 'Bewaar zonder quiz', () => saveReading(true), 'soft', { disabled: sessionBusy || Boolean(quizStatus) }))));
@@ -22420,8 +22321,7 @@ exports.version = "19.3.0";
               ui('h2', 'lm-section-title', null, 'Instellingen'),
               ui('div', 'lm-stack lm-section', null,
                 field('Leeftijd kind', { type: 'number', min: 1, max: 18, value: settings.age, onChange: e => setSettings({ ...settings, age: e.target.value }), disabled: isSyncing }),
-                onlineUserId ? h(GroqFamilySettings, { key: onlineUserId, userId: onlineUserId }) :
-                  ui('p', 'lm-subtle lm-small', null, 'Log in met je gezinsaccount om Groq-leesvragen te beheren.'),
+                ui('p', 'lm-subtle lm-small', null, 'Leesvragen worden op de tablet gemaakt. Alleen de leessessie kan met je gezinsaccount synchroniseren; audio en transcript niet.'),
                 field('Ouder-PIN', { type: 'password', inputMode: 'numeric', value: settings.pin, maxLength: 4, autoComplete: 'off', onChange: e => setSettings({ ...settings, pin: e.target.value.replace(/[^0-9]/g, '') }), disabled: isSyncing }),
                 btn('Instellingen bewaren', saveSettingsToCloud, 'primary', { disabled: isSyncing || !/^\d{4}$/.test(settings.pin) })),
               block('section', 'lm-section', 'parent-books', ui('h3', 'lm-section-title', null, 'Boeken beheren'),
@@ -22473,7 +22373,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && activeBook && readingQuestionsOpen && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.13')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.14')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
