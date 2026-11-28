@@ -91,6 +91,20 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}i
 .lm-boot[hidden]{display:none!important}.lm-boot .lm-signgrid{align-items:center}.lm-boot .lm-hero-copy{padding-bottom:0}.lm-boot .lm-hero h1{font-size:clamp(2rem,7vw,4.35rem)}.lm-boot .lm-illo{height:auto;max-height:225px;width:100%}.lm-boot .lm-signfront{display:block}.lm-boot .lm-signcard{margin-left:0}.lm-boot .lm-stack{padding-left:1.2em;gap:.45em}
 .lm-bookmark{margin-top:16px}.lm-bookmark .lm-input{max-width:15rem}.lm-bookmark .lm-actions{margin-top:0}.lm-book .lm-bookmark-tag{color:var(--artifact-green-strong);font-weight:750}
 .lm-journal .lm-input{font:inherit}.lm-journal textarea{resize:vertical;min-height:84px}.lm-journal-words{list-style:none;padding:0;margin:0;display:grid;gap:8px}.lm-journal-words li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;border-top:1px solid var(--artifact-line);padding:5px 0}.lm-journal-words p{margin:2px 0 0}.lm-ratings{display:flex;flex-wrap:wrap;gap:6px}.lm-ratings button{min-width:44px;padding:7px;font-size:1.2rem}.lm-ratings [aria-pressed="true"]{background:var(--artifact-leaf);color:var(--artifact-green-strong);border-color:var(--artifact-green-strong)}
+
+.lm-quiz-slide{position:relative;isolation:isolate;border:1px solid var(--artifact-line);border-radius:18px;margin-top:16px;padding:clamp(12px,4vw,20px);touch-action:pan-y pinch-zoom}
+.lm-quiz-slide .lm-options{margin:14px 0 8px}.lm-quiz-slide .lm-answer{width:100%;min-width:0}.lm-quiz-slide .lm-answer[aria-disabled=true]{cursor:default}
+.lm-quiz-slide .lm-answer.is-correct[aria-pressed=true]{background:var(--artifact-leaf);border-color:var(--artifact-green);color:var(--artifact-green-strong)}
+.lm-quiz-slide .lm-answer.is-wrong[aria-pressed=true]{background:var(--artifact-alert-bg);border-color:var(--artifact-alert);color:var(--artifact-alert)}
+.lm-quiz-check{margin-inline-start:auto;padding-inline:4px;font-size:1.2rem}.lm-quiz-mark{min-height:1.5em;font-weight:850;font-size:.95rem}.lm-quiz-mark.is-correct{color:var(--artifact-green-strong)}.lm-quiz-mark.is-wrong{color:var(--artifact-alert)}
+.lm-quiz-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center;gap:8px;margin-top:12px}.lm-quiz-nav button{padding:5px;font-size:1.4rem}
+.lm-quiz-confetti,.lm-quiz-red-overlay{position:absolute;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden;z-index:1;display:none}
+@media (prefers-reduced-motion:no-preference){
+  .lm-quiz-confetti,.lm-quiz-red-overlay{display:block}.lm-quiz-confetti i{position:absolute;top:50%;width:7px;height:10px;border-radius:2px;animation:lm-quiz-burst .48s ease-out both}.lm-quiz-confetti i:nth-child(3n){border-radius:50%}
+  .lm-quiz-red-overlay{background:color-mix(in srgb,var(--artifact-alert) 14%,transparent);color:var(--artifact-alert);animation:lm-quiz-wrong .28s ease-out both}
+  @keyframes lm-quiz-burst{0%{opacity:0;transform:scale(.3)}24%{opacity:1}72%{opacity:1}100%{opacity:0;transform:translate(var(--quiz-x),var(--quiz-y)) rotate(var(--quiz-turn))}}
+  @keyframes lm-quiz-wrong{0%{opacity:0}24%{opacity:1}100%{opacity:0}}
+}
   </style>
 </head>
 <body>
@@ -20139,7 +20153,7 @@ exports.version = "19.3.0";
         }
         return { parts, incomplete };
       }
-      const GROQ_QUIZ_MODE = 'groq-four-open-v2';
+      const GROQ_QUIZ_MODE = 'groq-four-choice-v1';
       const GROQ_PARENT_CODE_PATTERN = '[A-Za-z0-9_\\-]{16,96}';
       const GROQ_QUIZ_URL = `${SUPABASE_URL}/functions/v1/leesmaatje-quiz`;
       const MAX_QUIZ_BYTES = 24 * 1024 * 1024;
@@ -20194,7 +20208,9 @@ exports.version = "19.3.0";
       }
       async function requestGroqQuestions(userId, body, signal) {
         const { questions } = await callGroqQuiz(userId, 'POST', signal, body);
-        if (!Array.isArray(questions) || questions.length !== 4 || questions.some(q => typeof q?.label !== 'string' || typeof q?.question !== 'string' || !q.question.endsWith('?')) ||
+        if (!Array.isArray(questions) || questions.length !== 4 || questions.some(q => typeof q?.label !== 'string' || typeof q?.question !== 'string' || !q.question.endsWith('?') ||
+            !Array.isArray(q.options) || q.options.length !== 3 || q.options.some(option => typeof option !== 'string' || !option.trim() || option.length > 150) ||
+            new Set(q.options.map(option => option.trim().toLocaleLowerCase('nl'))).size !== 3 || !Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 2) ||
             new Set(questions.map(q => q.question)).size !== 4) throw new Error('quiz_unavailable');
         return questions;
       }
@@ -20232,6 +20248,86 @@ exports.version = "19.3.0";
         };
         return h('audio', { controls: true, src: url, preload: 'metadata', 'aria-label': label,
           onLoadedMetadata: measure, onDurationChange: measure, onError: onFailure });
+      }
+
+      const newQuizProgress = () => ({ index: 0, answers: [null, null, null, null], animate: false });
+      const quizFinished = ({ answers }) => answers.every(answer => answer !== null);
+      function answerQuiz(progress, index, option) {
+        if (index !== progress.index || progress.answers[index] !== null || !Number.isInteger(option) || option < 0 || option > 2) return progress;
+        const answers = [...progress.answers];
+        answers[index] = option;
+        return { ...progress, answers, animate: true };
+      }
+      function moveQuiz(progress, index, step) {
+        if (index !== progress.index || (step !== -1 && step !== 1)) return progress;
+        const next = index + step;
+        if (next < 0 || next >= progress.answers.length || (step === 1 && progress.answers[index] === null)) return progress;
+        return { ...progress, index: next, animate: false };
+      }
+      const QUIZ_CONFETTI = Array.from({ length: 22 }, (_, i) => {
+        const angle = 2 * Math.PI * i / 22;
+        const radius = 65 + (i % 5) * 12;
+        return { left: `${45 + (i % 5) * 2.5}%`, '--quiz-x': `${Math.round(Math.cos(angle) * radius)}px`,
+          '--quiz-y': `${Math.round(Math.sin(angle) * radius * .52 + 6)}px`, '--quiz-turn': `${(i % 2 ? 1 : -1) * (90 + i * 19)}deg`,
+          backgroundColor: ['var(--artifact-green)', 'var(--artifact-lavender)', 'var(--artifact-sunset)', 'var(--artifact-honey)'][i % 4] };
+      });
+      function ReadingQuiz({ title, questions, progress, pending, error, onAnswer, onMove, onSave, onBack }) {
+        const { index, answers, animate } = progress;
+        const { question, label, options, correctIndex } = questions[index];
+        const picked = answers[index];
+        const answered = picked !== null;
+        const right = answered && picked === correctIndex;
+        const finished = quizFinished(progress);
+        const heading = useRef(null);
+        const touch = useRef(null);
+        const lastSwipe = useRef(-Infinity);
+        useEffect(() => { heading.current?.focus(); }, [index]);
+        const canGoBack = index > 0;
+        const canGoNext = answered && index < questions.length - 1;
+        const go = step => { if (!pending && (step < 0 ? canGoBack : canGoNext)) onMove(index, step); };
+        const startSwipe = event => {
+          touch.current = event.touches.length === 1 ? event.touches[0] : null;
+        };
+        const endSwipe = event => {
+          const start = touch.current;
+          touch.current = null;
+          if (!start || event.touches.length !== 0) return;
+          const end = Array.from(event.changedTouches).find(point => point.identifier === start.identifier);
+          if (!end) return;
+          const dx = end.clientX - start.clientX, dy = end.clientY - start.clientY;
+          if (Math.abs(dx) < 44 || Math.abs(dx) < 1.4 * Math.abs(dy)) return;
+          lastSwipe.current = performance.now();
+          go(dx < 0 ? 1 : -1);
+        };
+        const choose = (option, event) => {
+          if (!answered && !pending && (event.detail === 0 || performance.now() - lastSwipe.current > 350)) onAnswer(index, option);
+        };
+        return ui('div', 'lm-card lm-reading-quiz', null,
+          ui('h1', 'lm-section-title', null, 'Vier leesvragen'),
+          ui('p', 'lm-body-copy lm-break', null, `Kies per vraag één antwoord over wat je voorlas uit ‘${title}’. Je mag terugkijken in je boek.`),
+          ui('div', 'lm-quiz-slide', { key: index, onTouchStart: startSwipe, onTouchEnd: endSwipe, onTouchCancel: () => { touch.current = null; } },
+            ui('p', 'lm-tag lm-kicker', null, `Vraag ${index + 1} van ${questions.length} · ${label}`),
+            ui('h2', 'lm-section-title lm-break', { id: 'lm-quiz-question', ref: heading, tabIndex: -1 }, question),
+            ui('div', 'lm-options', { role: 'group', 'aria-labelledby': 'lm-quiz-question' }, options.map((option, i) => {
+              const selected = picked === i;
+              return ui('button', `lm-answer${selected ? (right ? ' is-correct' : ' is-wrong') : ''}`, {
+                key: i, type: 'button', 'aria-pressed': selected, 'aria-disabled': answered || pending || undefined, tabIndex: answered && !selected ? -1 : undefined,
+                onClick: event => choose(i, event),
+              }, h('strong', { 'aria-hidden': true }, 'ABC'[i]), ui('span', 'lm-break', null, option),
+                selected && ui('b', 'lm-quiz-check', { 'aria-hidden': true }, right ? '✓' : '×'));
+            })),
+            ui('p', `lm-quiz-mark${answered ? (right ? ' is-correct' : ' is-wrong') : ''}`, { role: 'status' }, answered ? (right ? 'Goed gedaan!' : 'Niet juist.') : ''),
+            animate && right && ui('div', 'lm-quiz-confetti', { 'aria-hidden': true }, QUIZ_CONFETTI.map((style, i) => h('i', { key: i, style }))),
+            animate && answered && !right && ui('div', 'lm-quiz-red-overlay', { 'aria-hidden': true })),
+          ui('nav', 'lm-quiz-nav', { 'aria-label': 'Blader door de leesvragen' },
+            btn('←', () => go(-1), 'plain', { 'aria-label': 'Vorige vraag', disabled: pending || !canGoBack }),
+            ui('span', 'lm-small lm-subtle', null, `${answers.filter(answer => answer !== null).length} van ${questions.length} beantwoord`),
+            btn('→', () => go(1), 'primary', { 'aria-label': 'Volgende vraag', disabled: pending || !canGoNext })),
+          finished && ui('p', 'lm-hint', null, 'Alle vragen beantwoord! Gebruik de pijltjes of veeg over de vraag om je antwoorden terug te kijken.'),
+          error,
+          ui('div', 'lm-actions', null,
+            finished && btn(pending ? 'Even bewaren…' : 'Bewaar mijn leessessie ✦', onSave, 'primary', { disabled: pending }),
+            btn('← Terug naar pagina’s en opname', onBack, 'plain', { disabled: pending })));
       }
 
       const GROQ_DISCLOSURE_TEXT = 'Bij ‘Maak 4 leesvragen’ stuurt LeesMaatje de opname via Supabase naar Groq. Groq zet ze om in tekst en gebruikt die tekst om vier leesvragen te maken. LeesMaatje bewaart de opname, het transcript en de antwoorden niet in de leesgeschiedenis. Wat Groq bewaart, hangt af van de voorwaarden en instellingen van dit Groq-project. Je kunt je keuze altijd wijzigen bij ‘Voor ouders’. Zonder quiz wordt geen opname verstuurd.';
@@ -21056,6 +21152,8 @@ exports.version = "19.3.0";
         const mediaRecorderRef = useRef(null);
         const [readingQuestions, setReadingQuestions] = useState([]);
         const readingQuestionsOpen = readingQuestions.length === 4;
+        const [quizProgress, setQuizProgress] = useState(newQuizProgress);
+        const clearReadingQuiz = () => { setReadingQuestions([]); setQuizProgress(newQuizProgress()); };
         const [quizStatus, setQuizStatus] = useState('');
         const quizJob = useRef(null);
         const [quizConsentRequest, setQuizConsentRequest] = useState(null);
@@ -21291,6 +21389,7 @@ exports.version = "19.3.0";
             const questions = await requestGroqQuestions(onlineUserId, body, job.signal);
             if (!isCurrent()) return;
             setReadingQuestions(questions);
+            setQuizProgress(newQuizProgress());
             setView('quiz');
           } catch (error) {
             if (isCurrent()) setReadingError(recordingQuizMessage(error?.name === 'TimeoutError' ? 'quiz_timeout' : error?.message));
@@ -21666,7 +21765,7 @@ exports.version = "19.3.0";
           if (!quietly && (view === 'record' || view === 'quiz') && next !== view && !confirm('Deze leessessie is nog niet bewaard. Wil je stoppen?')) return;
           if (next !== view) {
             suppressFocus.current = quietly;
-            if (view === 'record' || view === 'quiz') { setRecording(emptyRecording()); setReadingQuestions([]); }
+            if (view === 'record' || view === 'quiz') { setRecording(emptyRecording()); clearReadingQuiz(); }
             setView(next);
           }
           setShowPin(false);
@@ -21691,7 +21790,7 @@ exports.version = "19.3.0";
           const bookJournal = loadJournal(context.key);
           setJournal(bookJournal); setWordDraft(''); setMeaningDraft(''); setWordMessage(null);
           setReviewDraft(bookJournal.review || { rating: 0, text: '' }); setReviewMessage(null);
-          setRecording(emptyRecording()); setElapsed(0); setReadingError(''); setReadingQuestions([]);
+          setRecording(emptyRecording()); setElapsed(0); setReadingError(''); clearReadingQuiz();
           setReadingStep('read'); setResult(null);
           setShowPin(false);
           setView('record');
@@ -21843,12 +21942,12 @@ exports.version = "19.3.0";
           if (view !== 'record' || readingStep !== 'pages' || quizJob.current || busy) return;
           if (recording.parts.length && !confirm('Je huidige opname wordt gewist. Wil je opnieuw opnemen?')) return;
           setRecording(emptyRecording()); setElapsed(0); setReadingError('');
-          setReadingQuestions([]); setCaptureFailed(false); setReadingStep('read');
+          clearReadingQuiz(); setCaptureFailed(false); setReadingStep('read');
           requestAnimationFrame(() => document.getElementById('lm-reading-start')?.focus());
         };
         const saveReading = async (withoutQuiz = false) => {
           if (finishLock.current || quizJob.current || busy || !activeBook || readingStep !== 'pages') return;
-          if (withoutQuiz ? view !== 'record' : view !== 'quiz' || !readingQuestionsOpen) return;
+          if (withoutQuiz ? view !== 'record' : view !== 'quiz' || !readingQuestionsOpen || !quizFinished(quizProgress)) return;
           const range = validatePages();
           if (!range) return;
           finishLock.current = true;
@@ -21889,7 +21988,7 @@ exports.version = "19.3.0";
             if (bookmark !== null && range.start <= bookmark && range.end >= bookmark && Number.isSafeInteger(range.end + 1)) {
               appStorage.setItem(bookmarkKey(activeBook), String(range.end + 1));
             }
-            setResult(saved); setReadingQuestions([]); setRecording(emptyRecording());
+            setResult(saved); clearReadingQuiz(); setRecording(emptyRecording());
             setView('result');
           } catch (_) {
             finishLock.current = false;
@@ -21945,9 +22044,6 @@ exports.version = "19.3.0";
         });
 
         useEffect(() => {
-          if (view === 'quiz') document.getElementById('lm-quiz-question')?.focus();
-        }, [view]);
-        useEffect(() => {
           const onReadingPage = view === 'record' && readingStep === 'read' && keepScreenAwake && !showPin;
           const onVisible = () => { if (onReadingPage && document.visibilityState === 'visible') acquireWakeLock(); };
           if (!onReadingPage) return;
@@ -21970,7 +22066,7 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15.11'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.12'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -22270,16 +22366,11 @@ exports.version = "19.3.0";
               btn(sessionBusy ? 'Even bewaren…' : 'Bewaar zonder quiz', () => saveReading(true), 'soft', { disabled: sessionBusy || Boolean(quizStatus) }))));
 
         const quiz = () => block('section', 'lm-narrow', 'quiz', renderSteps(3),
-          ui('div', 'lm-card', null,
-            ui('h1', 'lm-section-title', { id: 'lm-quiz-question', tabIndex: -1 }, 'Vier leesvragen'),
-            ui('p', 'lm-body-copy', null, `Deze vragen gaan over wat je voorlas uit ‘${activeBook.title}’. Kijk gerust terug in je boek. Antwoord hardop of in je hoofd. Er is geen score.`),
-            h('ol', { className: 'lm-stack lm-section' }, readingQuestions.map(({ label, question }) => h('li', { key: question },
-              h('strong', null, label), h('br'), question))),
-            ui('p', 'lm-hint', null, 'Een zin om mee te beginnen: “Ik denk dat …, omdat in de tekst staat dat …”'),
-            pageError,
-            ui('div', 'lm-actions', null,
-              btn(sessionBusy ? 'Even bewaren…' : 'Klaar, bewaar mijn leessessie ✦', () => saveReading(), 'primary', { disabled: sessionBusy }),
-              btn('← Terug naar pagina’s en opname', () => { setReadingError(''); setView('record'); }, 'plain', { disabled: sessionBusy }))));
+          h(ReadingQuiz, { title: activeBook.title, questions: readingQuestions, progress: quizProgress, pending: sessionBusy, error: pageError,
+            onAnswer: (question, option) => setQuizProgress(prev => answerQuiz(prev, question, option)),
+            onMove: (question, step) => setQuizProgress(prev => moveQuiz(prev, question, step)),
+            onSave: () => saveReading(),
+            onBack: () => { setQuizProgress(prev => ({ ...prev, animate: false })); setReadingError(''); setView('record'); } }));
 
         const done = () => {
           const prize = MILESTONES.find(m => m.count === count);
@@ -22356,7 +22447,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && activeBook && readingQuestionsOpen && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.11')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.12')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
