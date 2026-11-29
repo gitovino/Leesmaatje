@@ -22099,7 +22099,7 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15.7.1'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.7.2'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -22450,8 +22450,8 @@ exports.version = "19.3.0";
               ui('p', 'lm-subtle lm-small lm-section', null, QUIZ_LABELS[q.type]),
               ui('h1', 'lm-section-title lm-break', { id: 'lm-quiz-question', tabIndex: -1 }, q.vraag),
               ui('p', 'lm-subtle', null, ordered ? 'Zet wat eerst gebeurt bovenaan. Gebruik de pijltjes.'
-                : paired ? 'Kies een antwoord én de aanwijzing die erbij past. Je mag in je boek terugzoeken.'
-                : vocab ? 'Lees de zin. Wat vertelt die je over het woord?' : 'Denk terug aan het stukje dat je voorlas. Je mag in je boek terugzoeken.'),
+                : paired ? 'Kies een antwoord én de aanwijzing die erbij past.'
+                : vocab ? 'Lees de zin. Wat vertelt die je over het woord?' : 'Denk terug aan het stukje dat je voorlas.'),
               vocab && ui('p', 'lm-quiz-context lm-break', null, q.context),
               ordered ? eventOrder : answers(0, QUIZ_OPTIONS.map(opt => q[`optie${opt}`]), q.juisteOptie),
               paired && ui('div', '', { role: 'group', 'aria-labelledby': 'lm-evidence-label' },
@@ -22564,7 +22564,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && q && quizAnswer && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.7.1')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.7.2')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
