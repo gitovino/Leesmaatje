@@ -20527,6 +20527,50 @@ exports.version = "19.3.0";
           quizzes.length > 0 && chart(quizzes, 'Quizresultaten', 'Laatste 10 quizzen. Sessies zonder quiz tellen niet mee.', s => s.score / s.maxScore * 100, 100, s => `${Math.round(s.score / s.maxScore * 100)}%`, 'quiz-chart'),
           chart(pages, 'Gelezen pagina’s', 'Laatste 10 opgeslagen leessessies.', s => Number(s.pagesRead) || 0, max, s => s.pagesRead, 'pages-chart'));
       }
+      // Audio drafts are separate from cloud sessions and the service worker cache.
+      async function recordingDraftStore(owner, action = 'get', entry = null, expected = undefined) {
+        if (!owner || !globalThis.indexedDB) throw new Error('Lokale opslag niet beschikbaar');
+        const db = await new Promise((resolve, reject) => {
+          const request = indexedDB.open('leesmaatje-opnames', 1);
+          request.onupgradeneeded = () => request.result.createObjectStore('drafts');
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+          request.onblocked = () => { reject(new Error('Lokale opslag geblokkeerd')); request.onsuccess = () => request.result.close(); };
+        });
+        try {
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction('drafts', action === 'get' ? 'readonly' : 'readwrite');
+            const store = tx.objectStore('drafts');
+            let result = null;
+            const request = store.get(owner);
+            request.onsuccess = () => {
+              const current = request.result ?? null;
+              if (action === 'get') { result = current; return; }
+              if (expected !== undefined && (current?.id ?? null) !== expected) return;
+              try {
+                if (action === 'delete') { store.delete(owner); result = true; }
+                else {
+                  result = action === 'complete' ? { ...current, completed: true }
+                    : current?.id === entry.id && current?.completed ? { ...entry, completed: true } : entry;
+                  store.put(result, owner);
+                }
+              } catch (_) { tx.abort(); }
+            };
+            tx.oncomplete = () => resolve(result);
+            tx.onabort = () => reject(tx.error || new Error('Lokale opslag geannuleerd'));
+          });
+        } finally { db.close(); }
+      }
+      function downloadRecording(blob, id) {
+        const type = blob.type.split(';')[0];
+        const ext = ({'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/m4a': 'm4a', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3'})[type] || 'audio';
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `leesmaatje-${id}.${ext}`;
+        document.body.append(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }
       function App() {
         const [user, setUser] = useState(null);
         const wordAccount = useRef(null);
@@ -20969,6 +21013,34 @@ exports.version = "19.3.0";
         const [audioBlob, setAudioBlob] = useState(null);
         const [audioURL, setAudioURL] = useState(null);
         const [audioMimeType, setAudioMimeType] = useState('audio/webm');
+        const draftOwner = quizUserId ? `account:${quizUserId}` : offlineMode ? 'guest' : null;
+        const draftOwnerRef = useRef(draftOwner);
+        draftOwnerRef.current = draftOwner;
+        const [draftState, setDraftState] = useState(null);
+        const [draftNotice, setDraftNotice] = useState(null);
+        const [draftBusy, setDraftBusy] = useState(false);
+        const draftOperation = useRef(false);
+        const openedDraft = useRef(null);
+        const audioOwner = useRef(null);
+        const draft = draftOwner && draftState?.owner === draftOwner ? draftState.entry : null;
+        const draftMessage = draftOwner && draftNotice?.owner === draftOwner ? draftNotice : null;
+        useEffect(() => {
+          if (audioOwner.current && audioOwner.current !== draftOwner) {
+            audioOwner.current = null;
+            openedDraft.current = null;
+            abortControllerRef.current?.abort();
+            setAudioBlob(null); setAudioURL(null); setQuizData(null); setQuizOwner(null);
+            setView('home');
+          }
+          if (!draftOwner) return;
+          let active = true;
+          recordingDraftStore(draftOwner).then(entry => {
+            if (active && draftOwnerRef.current === draftOwner && !draftOperation.current) setDraftState({ owner: draftOwner, entry });
+          }).catch(() => {
+            if (active && draftOwnerRef.current === draftOwner && !draftOperation.current) setDraftNotice({ owner: draftOwner, text: 'Lokale opnameopslag is niet beschikbaar in deze browser.', error: true });
+          });
+          return () => { active = false; };
+        }, [draftOwner, view]);
         const mediaRecorderRef = useRef(null);
         const abortControllerRef = useRef(null);
 
@@ -21205,7 +21277,7 @@ exports.version = "19.3.0";
         };
 
         const generateQuiz = async () => {
-          if (sessionBusy || finishLock.current || abortControllerRef.current || view !== 'record' || readingStep !== 'pages' || !canGenerateQuiz || !validatePages()) return;
+          if (sessionBusy || draftBusy || finishLock.current || abortControllerRef.current || view !== 'record' || readingStep !== 'pages' || !canGenerateQuiz || !validatePages()) return;
           const allowGroq = groqFallback && quizConfig.groqAvailable;
           if (!confirm(`Voor de leesquiz wordt je opname naar Google Gemini gestuurd${allowGroq ? ' en bij een technische fout mogelijk ook naar Groq' : ''}. Wil je de opname versturen?`)) {
             setReadingError('Je opname is niet verstuurd. Je kunt het later opnieuw proberen.');
@@ -21238,6 +21310,7 @@ exports.version = "19.3.0";
                 : result.status === 415 ? 'Dit opnameformaat wordt niet ondersteund. Neem opnieuw op of probeer het in een andere browser.'
                 : result.data?.code === 'audio_too_short' || result.data?.code === 'not_enough_reading'
                   ? 'Er was niet genoeg verstaanbare tekst voor vier vragen. Lees een iets langer stukje hardop en neem opnieuw op.'
+                : result.status === 502 ? 'De quizdienst kon je opname niet verwerken (502). Bewaar je opname op dit toestel en probeer later opnieuw.'
                 : result.status === 504 ? 'Het maken van de quiz duurde te lang. Probeer opnieuw.'
                 : 'Er konden geen vier vragen uit deze opname gemaakt worden. Probeer opnieuw of neem een ander stukje op.';
               setQuizFailed(true);
@@ -21647,10 +21720,13 @@ exports.version = "19.3.0";
           else setReadingError('');
           return range;
         };
-        const busy = capturePhase !== 'idle' || isGenerating || sessionBusy || bookBusy;
+        const busy = capturePhase !== 'idle' || isGenerating || sessionBusy || bookBusy || draftBusy;
         const navigate = (next, quietly = false) => {
           if (mediaRecorderRef.current || busy) return;
-          if (!quietly && (view === 'record' || view === 'quiz') && next !== view && !confirm('Deze leessessie is nog niet bewaard. Wil je stoppen?')) return;
+          if (!quietly && (view === 'record' || view === 'quiz') && next !== view) {
+            const prompt = openedDraft.current?.id ? 'Wil je stoppen? Je apart bewaarde opname blijft op dit toestel staan.' : 'Deze leessessie is nog niet bewaard. Wil je stoppen?';
+            if (!confirm(prompt)) return;
+          }
           if (next !== view) {
             suppressFocus.current = quietly;
             if (view === 'record' || view === 'quiz') { setAudioBlob(null); setAudioURL(null); setQuizData(null); setQuizOwner(null); setUserAnswers({}); }
@@ -21666,6 +21742,7 @@ exports.version = "19.3.0";
         const selectBook = (book) => {
           if (mediaRecorderRef.current || busy || (user && isSyncing)) return;
           finishLock.current = false;
+          openedDraft.current = null; audioOwner.current = null;
           fallbackAttempt.current = null;
           setQuizFailed(false); setCaptureFailed(false);
           const bookmark = bookmarkFor(book);
@@ -21693,6 +21770,58 @@ exports.version = "19.3.0";
           setReadingStep('pages'); setReadingError(message);
           requestAnimationFrame(() => document.getElementById('lm-pages-title')?.focus());
         };
+        const withDraftStore = async (operation, errorMessage) => {
+          if (!draftOwner || busy || draftOperation.current || draftOwnerRef.current !== draftOwner) return;
+          draftOperation.current = true; setDraftBusy(true); setDraftNotice(null);
+          const currentOwner = () => draftOwnerRef.current === draftOwner;
+          const tell = (text, error = false) => { if (currentOwner()) setDraftNotice({ owner: draftOwner, text, error }); };
+          const refresh = entry => { if (currentOwner()) setDraftState({ owner: draftOwner, entry }); };
+          try { await operation(currentOwner, tell, refresh); }
+          catch (_) { tell(errorMessage, true); }
+          finally { draftOperation.current = false; setDraftBusy(false); }
+        };
+        const keepRecording = () => withDraftStore(async (currentOwner, tell, refresh) => {
+          if (!audioBlob?.size || !activeBook || audioOwner.current !== draftOwner) return;
+          const previous = await recordingDraftStore(draftOwner);
+          if (!currentOwner()) return;
+          const opened = openedDraft.current;
+          const same = previous?.id && opened?.id === previous.id;
+          if (previous && !same && !confirm('Er staat al een opname op dit toestel. Wil je die vervangen? Download de oude eerst als je ze wilt houden.')) return;
+          const entry = {
+            id: same ? previous.id : crypto.randomUUID(), time: same ? previous.time : Date.now(),
+            blob: audioBlob, mime: audioMimeType, duration: lastDuration,
+            bookId: activeBook.id, bookTitle: activeBook.title, pages: { start: pages.start, end: pages.end },
+            completed: Boolean(opened?.completed || (same && previous.completed)),
+          };
+          const savedDraft = await recordingDraftStore(draftOwner, 'put', entry, previous?.id ?? null);
+          if (!savedDraft) throw new Error('Opname gewijzigd');
+          if (!currentOwner()) return;
+          openedDraft.current = { id: savedDraft.id, completed: savedDraft.completed, owner: draftOwner };
+          refresh(savedDraft);
+          tell('Opname bewaard op dit toestel. Je kunt later verder via Start.');
+        }, 'De opname kon niet worden bewaard. Download ze om ze niet te verliezen.');
+        const resumeRecording = () => withDraftStore(async (currentOwner, tell, refresh) => {
+          if (!quizUserId || isSyncing) return;
+          const entry = await recordingDraftStore(draftOwner);
+          if (!currentOwner()) return;
+          refresh(entry);
+          if (!entry?.blob?.size) { tell('Er is geen bewaarde opname meer.', true); return; }
+          const book = books.find(b => b.id === entry.bookId && b.user_id === quizUserId);
+          if (!book) { tell('Dit boek staat niet op je geladen boekenplank. Je kunt de opname wel downloaden.', true); return; }
+          selectBook(book);
+          openedDraft.current = { id: entry.id, completed: entry.completed, owner: draftOwner };
+          audioOwner.current = draftOwner;
+          setAudioBlob(entry.blob); setAudioURL(URL.createObjectURL(entry.blob));
+          setAudioMimeType(entry.mime); setLastDuration(entry.duration); setElapsed(entry.duration);
+          setPages(entry.pages);
+          showPages();
+        }, 'De bewaarde opname kon niet worden geopend.');
+        const removeRecording = () => withDraftStore(async (currentOwner, tell, refresh) => {
+          if (!draft || !confirm('Wil je deze bewaarde opname van dit toestel verwijderen?')) return;
+          if (!await recordingDraftStore(draftOwner, 'delete', null, draft.id)) throw new Error('Opname gewijzigd');
+          if (!currentOwner()) return;
+          refresh(null); tell('Bewaarde opname verwijderd.');
+        }, 'Verwijderen lukte niet. Herlaad LeesMaatje en probeer opnieuw.');
         const startRecording = async () => {
           if (mediaRecorderRef.current || view !== 'record' || readingStep !== 'read') return;
           setReadingError(''); setCaptureFailed(false);
@@ -21734,7 +21863,8 @@ exports.version = "19.3.0";
               const mime = (recorder.mimeType || type || 'audio/webm').split(';')[0];
               const blob = withAudio ? new Blob(chunks, { type: mime }) : null;
               setCapturePhase('idle');
-              if (blob?.size) {
+              if (blob?.size && draftOwnerRef.current === draftOwner) {
+                audioOwner.current = draftOwner;
                 setAudioMimeType(mime);
                 setAudioBlob(blob); setAudioURL(URL.createObjectURL(blob));
               }
@@ -21806,19 +21936,23 @@ exports.version = "19.3.0";
         };
         const restartRecording = () => {
           if (view !== 'record' || readingStep !== 'pages' || busy) return;
-          if (audioBlob && !confirm('Je huidige opname wordt gewist. Wil je opnieuw opnemen?')) return;
+          if (audioBlob && !confirm('Wil je opnieuw opnemen? Een apart bewaarde opname blijft op dit toestel staan.')) return;
+          openedDraft.current = null; audioOwner.current = null;
           setAudioURL(null); setAudioBlob(null); setLastDuration(0); setElapsed(0); setReadingError('');
           setQuizData(null); setQuizOwner(null); setUserAnswers({}); setQuizFailed(false); setCaptureFailed(false); setReadingStep('read');
           requestAnimationFrame(() => document.getElementById('lm-reading-start')?.focus());
         };
         const saveReading = async (withoutQuiz = false) => {
-          if (finishLock.current || !activeBook || readingStep !== 'pages') return;
+          if (finishLock.current || draftBusy || !activeBook || readingStep !== 'pages') return;
+          const linkedDraft = openedDraft.current;
+          if (withoutQuiz && linkedDraft?.completed) return;
           if (withoutQuiz) {
             if (view !== 'record' || !canSaveWithoutQuiz || busy || abortControllerRef.current) return;
           } else {
             if (view !== 'quiz' || !audioBlob || quizData?.length !== QUIZ_TYPES.length) return;
             if (!quizUserId || quizOwner !== quizUserId) { setReadingError('Log opnieuw in met hetzelfde gezinsaccount om deze sessie te bewaren.'); return; }
             if (quizData.some((q, i) => !validQuizChoice(q, userAnswers[i]?.final?.values))) return;
+            if (linkedDraft?.completed) { navigate('home', true); return; }
           }
           const range = validatePages();
           if (!range) return;
@@ -21864,6 +21998,15 @@ exports.version = "19.3.0";
             if (bookmark !== null && range.start <= bookmark && range.end >= bookmark && Number.isSafeInteger(range.end + 1)) {
               appStorage.setItem(bookmarkKey(activeBook), String(range.end + 1));
             }
+            if (linkedDraft?.owner === draftOwner && linkedDraft.id) {
+              try {
+                const completed = await recordingDraftStore(draftOwner, 'complete', null, linkedDraft.id);
+                if (completed && draftOwnerRef.current === draftOwner) setDraftState({ owner: draftOwner, entry: completed });
+              } catch (_) {
+                if (draftOwnerRef.current === draftOwner) setDraftNotice({ owner: draftOwner, text: 'Je leessessie is bewaard, maar de status van de opname kon niet worden bijgewerkt. Verwijder de bewaarde opname als je ze niet meer nodig hebt.', error: true });
+              }
+            }
+            openedDraft.current = null; audioOwner.current = null;
             setResult(saved); setQuizData(null); setQuizOwner(null); setUserAnswers({});
             setAudioURL(null); setAudioBlob(null);
             setView('result');
@@ -21956,7 +22099,7 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15.7'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.7.1'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -21979,7 +22122,7 @@ exports.version = "19.3.0";
           : audioBlob.size < 500 ? 'De opname is te kort. Lees een iets langer fragment hardop.'
           : audioBlob.size > MAX_QUIZ_AUDIO_BYTES ? 'De opname is te groot. Neem een korter fragment op.'
           : !QUIZ_AUDIO_TYPES.has(audioMimeType) ? 'Dit opnameformaat wordt niet ondersteund. Probeer een andere browser.' : '';
-        const canGenerateQuiz = quizAvailable && !recordingIssue;
+        const canGenerateQuiz = quizAvailable && !recordingIssue && audioOwner.current === draftOwner;
         const canSaveWithoutQuiz = Boolean(recordingIssue || quizFailed || (!quizAvailable && quizStatus !== 'checking'));
         const lastBook = [...sessions].reverse().map(s => books.find(b => b.title === s.bookTitle)).find(Boolean);
         const pageError = readingError && note(readingError, true);
@@ -21994,6 +22137,17 @@ exports.version = "19.3.0";
             bookmark !== null && ui('span', 'lm-bookmark-tag', null, `Bladwijzer: p. ${bookmark}`));
         };
 
+        const savedRecordingPanel = () => (draft || draftMessage) && block('section', 'lm-card lm-section', 'saved-recording',
+          h('h2', { className: 'lm-section-title' }, 'Bewaarde opname'),
+          draft && h(React.Fragment, null,
+            ui('p', 'lm-break', null, draft.bookTitle, ` · ${new Date(draft.time).toLocaleDateString('nl-BE')} · ${formatBytes(draft.blob.size)}`),
+            ui('p', 'lm-subtle lm-small', null, draft.completed ? 'De leessessie is al bewaard. Je kunt de quiz nog doen, zonder extra leesster.' : 'Op dit toestel bewaard. Er wordt niets automatisch verstuurd.'),
+            !quizUserId && ui('p', 'lm-subtle lm-small', null, 'Voor de quiz zelf is een gezinsaccount nodig. Deze gastopname blijft gescheiden van je account.'),
+            ui('div', 'lm-actions', null,
+              btn('Maak quiz met bewaarde opname', resumeRecording, 'primary', { disabled: busy || isSyncing || !quizUserId }),
+              btn('Download opname', () => downloadRecording(draft.blob, draft.id), 'soft', { disabled: busy }),
+              btn('Verwijder opname', removeRecording, 'plain', { disabled: busy }))),
+          draftMessage && note(draftMessage.text, draftMessage.error));
         const home = () => h(React.Fragment, null,
           block('section', 'lm-hero', 'start-hero',
             ui('div', 'lm-hero-copy', null,
@@ -22007,6 +22161,7 @@ exports.version = "19.3.0";
               ui('span', 'lm-ico', { 'aria-hidden': true }, '▤'), h('span', null, h('strong', null, lastBook ? 'Lees verder' : 'Mijn boekenplank'), h('small', { className: 'lm-break' }, lastBook?.title || plural(books.length, 'boek', 'boeken'))), ui('span', 'lm-arrow', { 'aria-hidden': true }, '→')),
             ui('button', 'lm-shortcut', { type: 'button', onClick: () => navigate('garden') },
               ui('span', 'lm-ico', { 'aria-hidden': true }, '✦'), h('span', null, h('strong', null, 'Mijn Leestuin'), h('small', null, starLabel)), ui('span', 'lm-arrow', { 'aria-hidden': true }, '→'))),
+          savedRecordingPanel(),
           block('section', 'lm-mission lm-section', 'start-mission',
             ui('span', 'lm-mission-symbol', { 'aria-hidden': true }, '✷'), h('div', null, ui('span', 'lm-tag lm-kicker', null, 'Mini-missie van vandaag · mag, hoeft niet'), ui('h2', 'lm-section-title', null, mission[0]), ui('p', 'lm-body-copy', null, mission[1]))));
 
@@ -22238,10 +22393,15 @@ exports.version = "19.3.0";
             ui('div', 'lm-pages', null,
               field('Eerste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.start, onChange: e => setPages({ ...pages, start: e.target.value }), disabled: isGenerating || sessionBusy }),
               field('Laatste pagina', { type: 'number', min: 1, step: 1, inputMode: 'numeric', value: pages.end, onChange: e => setPages({ ...pages, end: e.target.value }), disabled: isGenerating || sessionBusy })),
-            audioURL && ui('div', 'lm-stack lm-audio', null, ui('p', 'lm-subtle', null, `Luister je opname terug · ${formatTime(lastDuration)}`),
+            audioURL && audioOwner.current === draftOwner && ui('div', 'lm-stack lm-audio', null, ui('p', 'lm-subtle', null, `Luister je opname terug · ${formatTime(lastDuration)}`),
               h('audio', { controls: true, src: audioURL, preload: 'metadata', 'aria-label': 'Je voorleesopname' })),
             pageError,
             recordingIssue && note(recordingIssue, true),
+            audioBlob?.size > 0 && audioOwner.current === draftOwner && ui('div', 'lm-actions', null,
+              btn('Bewaar opname op dit toestel', keepRecording, 'soft', { disabled: busy }),
+              btn('Download opname', () => downloadRecording(audioBlob, openedDraft.current?.id || String(Date.now())), 'plain', { disabled: busy })),
+            draftMessage && note(draftMessage.text, draftMessage.error),
+            openedDraft.current?.completed && note('Je kunt de quiz opnieuw doen. Deze leessessie is al bewaard en levert geen extra leesster op.'),
             quizServiceNote && note(quizServiceNote, quizStatus !== 'checking'),
             isGenerating ? ui('div', 'lm-stack', null,
               note(`${loadingStatus || 'De quiz wordt gemaakt…'} (${generatingSeconds}s)`),
@@ -22252,7 +22412,7 @@ exports.version = "19.3.0";
                 canGenerateQuiz && btn(readingError ? 'Probeer opnieuw met deze opname' : 'Maak vragen over mijn opname', generateQuiz, 'primary', { disabled: sessionBusy }),
                 !quizAvailable && !['guest', 'checking'].includes(quizStatus) && btn('Controleer quiz opnieuw', () => { setReadingError(''); setQuizConfig(null); setQuizCheck(i => i + 1); }, 'soft', { disabled: sessionBusy }),
                 btn('Opnieuw opnemen', restartRecording, 'plain', { disabled: sessionBusy }),
-                canSaveWithoutQuiz && btn(sessionBusy ? 'Even bewaren…' : 'Bewaar zonder quiz', () => saveReading(true), canGenerateQuiz ? 'soft' : 'primary', { disabled: sessionBusy }))));
+                canSaveWithoutQuiz && !openedDraft.current?.completed && btn(sessionBusy ? 'Even bewaren…' : 'Bewaar zonder quiz', () => saveReading(true), canGenerateQuiz ? 'soft' : 'primary', { disabled: sessionBusy }))));
 
         const quiz = () => {
           const lastQuestion = currentQuestionIndex === quizData.length - 1;
@@ -22316,7 +22476,7 @@ exports.version = "19.3.0";
               pageError,
               ui('div', 'lm-actions', null,
                 currentQuestionIndex > 0 && btn('← Vorige', () => { setWordMessage(null); setCurrentQuestionIndex(i => i - 1); }, 'plain', { disabled: sessionBusy }),
-                btn(sessionBusy ? 'Even bewaren…' : lastQuestion ? 'Bewaar en ontvang je leesster ✦' : 'Volgende vraag →', () => {
+                btn(sessionBusy ? 'Even bewaren…' : lastQuestion ? (openedDraft.current?.completed ? 'Quiz afronden →' : 'Bewaar en ontvang je leesster ✦') : 'Volgende vraag →', () => {
                   if (!answered) return;
                   if (lastQuestion) return saveReading();
                   setWordMessage(null);
@@ -22404,7 +22564,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && q && quizAnswer && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.7')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.7.1')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
