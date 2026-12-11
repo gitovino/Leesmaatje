@@ -1,5 +1,5 @@
-const CACHE_NAME = 'leesmaatje-lezen-v15.7.3';
-const LEGACY_CACHES = ['leesmaatje-finale-v7', 'leesmaatje-quiz-v8', 'leesmaatje-quiz-v9', 'leesmaatje-lezen-v10', 'leesmaatje-lezen-v11', 'leesmaatje-lezen-v12', 'leesmaatje-lezen-v13', 'leesmaatje-lezen-v14', 'leesmaatje-lezen-v15', 'leesmaatje-lezen-v15.1', 'leesmaatje-lezen-v15.2', 'leesmaatje-lezen-v15.3', 'leesmaatje-lezen-v15.4', 'leesmaatje-lezen-v15.5', 'leesmaatje-lezen-v15.6', 'leesmaatje-lezen-v15.7', 'leesmaatje-lezen-v15.7.1', 'leesmaatje-lezen-v15.7.2'];
+const CACHE_NAME = 'leesmaatje-lezen-v15.7.4';
+const LEGACY_CACHES = ['leesmaatje-finale-v7', 'leesmaatje-quiz-v8', 'leesmaatje-quiz-v9', 'leesmaatje-lezen-v10', 'leesmaatje-lezen-v11', 'leesmaatje-lezen-v12', 'leesmaatje-lezen-v13', 'leesmaatje-lezen-v14', 'leesmaatje-lezen-v15', 'leesmaatje-lezen-v15.1', 'leesmaatje-lezen-v15.2', 'leesmaatje-lezen-v15.3', 'leesmaatje-lezen-v15.4', 'leesmaatje-lezen-v15.5', 'leesmaatje-lezen-v15.6', 'leesmaatje-lezen-v15.7', 'leesmaatje-lezen-v15.7.1', 'leesmaatje-lezen-v15.7.2', 'leesmaatje-lezen-v15.7.3'];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);

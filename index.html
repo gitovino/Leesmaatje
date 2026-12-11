@@ -21332,6 +21332,15 @@ exports.version = "19.3.0";
                 : result.status === 415 ? 'Dit opnameformaat wordt niet ondersteund. Neem opnieuw op of probeer het in een andere browser.'
                 : result.data?.code === 'audio_too_short' || result.data?.code === 'not_enough_reading'
                   ? 'Er was niet genoeg verstaanbare tekst voor vier vragen. Lees een iets langer stukje hardop en neem opnieuw op.'
+                : result.status === 429 || result.data?.code === 'rate_limited'
+                  ? (() => {
+                      const s = Number(result.data?.retryAfterSeconds);
+                      const wait = Number.isFinite(s) && s > 0
+                        ? (s < 60 ? (Math.ceil(s) === 1 ? 'over 1 seconde' : `over ongeveer ${Math.ceil(s)} seconden`)
+                          : (Math.ceil(s / 60) === 1 ? 'over ongeveer 1 minuut' : `over ongeveer ${Math.ceil(s / 60)} minuten`))
+                        : 'straks';
+                      return `De quizdienst heeft tijdelijk zijn gebruikslimiet bereikt. Bewaar je opname op dit toestel en probeer het ${wait} opnieuw.`;
+                    })()
                 : result.status === 502 ? 'De quizdienst kon je opname niet verwerken (502). Bewaar je opname op dit toestel en probeer later opnieuw.'
                 : result.status === 504 ? 'Het maken van de quiz duurde te lang. Probeer opnieuw.'
                 : 'Er konden geen vier vragen uit deze opname gemaakt worden. Probeer opnieuw of neem een ander stukje op.';
@@ -22150,7 +22159,7 @@ exports.version = "19.3.0";
                 authMessage.text && note(authMessage.text, authMessage.type === 'error'),
                 btn(authSubmitting ? 'Even geduld…' : (authMode === 'login' ? 'Inloggen' : 'Account aanmaken'), handleAuthSubmit, 'primary', { disabled: authSubmitting }))) : note(privatePreview ? 'Dit is het voorbeeld. Open de app op GitHub Pages om in te loggen.' : 'Inloggen is niet beschikbaar. Je kunt zonder account verder of deze pagina herladen.'),
             textBtn(appStorage.temporary ? 'Tijdelijk proberen zonder account' : 'Verder op dit apparaat, zonder account', () => setOfflineMode(true), { disabled: authSubmitting }),
-            ui('p', 'lm-subtle lm-small', null, 'Versie 15.7.3'))));
+            ui('p', 'lm-subtle lm-small', null, 'Versie 15.7.4'))));
 
         const count = sessions.length;
         const starLabel = plural(count, 'leesster', 'leessterren');
@@ -22624,7 +22633,7 @@ exports.version = "19.3.0";
             ui('div', showPin ? 'hidden' : '', null,
               view === 'home' && home(), view === 'shelf' && shelf(), view === 'garden' && garden(), view === 'add-book' && addBookPage(),
               view === 'record' && activeBook && reading(), view === 'quiz' && q && quizAnswer && quiz(), view === 'result' && result && done(), view === 'parent' && parent())),
-          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.7.3')),
+          ui('footer', 'lm-footer', null, 'LeesMaatje · Elk boek begint met één bladzijde. ', h('span', null, '· Versie 15.7.4')),
           ui('div', 'hidden', { id: 'reader-hidden', 'aria-hidden': true }));
       }
 
